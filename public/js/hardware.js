@@ -50,20 +50,13 @@ function crearTarjeta(producto){
         try{
             const url = new URL(producto.image, window.location.href);
             if(["http:", "https:"].includes(url.protocol)){
-                const fondo = document.createElement("img");
-                fondo.className = "catalog-image-backdrop";
-                fondo.src = url.href;
-                fondo.alt = "";
-                fondo.setAttribute("aria-hidden", "true");
-                fondo.loading = "lazy";
-
                 const imagen = document.createElement("img");
                 imagen.className = "catalog-image-main";
                 imagen.src = url.href;
                 imagen.alt = producto.imageAlt || producto.name;
                 imagen.loading = "lazy";
                 imagen.addEventListener("error", () => portada.replaceChildren(icono));
-                portada.replaceChildren(fondo, imagen);
+                portada.replaceChildren(imagen);
             }
         }catch(error){}
     }
