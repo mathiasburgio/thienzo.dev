@@ -52,7 +52,9 @@ Todos los campos de texto visibles administrados en JSON (incluidos nombres, des
 
 Los elementos con una URL pueden personalizar el texto del enlace final mediante la propiedad opcional `linkText` (por ejemplo, «Jugar ahora» para un videojuego). Si se omite o está vacía, se conserva el texto predeterminado de cada sección.
 
-En el juego La ranita saltarina, los controles por micrófono se mantienen visibles y se aclara que el reconocimiento de voz fue probado en Google Chrome y Microsoft Edge; su disponibilidad depende del navegador y los permisos. El juego también ofrece controles con botones y teclado.
+Los enlaces de detalle del Inicio, incluidos productos, proyectos, laboratorio y publicaciones, se abren en una pestaña nueva para mantener abierta la página principal.
+
+En La ranita saltarina, el modal inicial avisa que los comandos por micrófono se probaron en Google Chrome y Microsoft Edge, que pueden no estar disponibles en otros navegadores y que también se puede jugar con botones o teclado. Los controles permanecen visibles.
 
 ## Estrategia de pruebas
 

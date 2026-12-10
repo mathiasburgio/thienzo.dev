@@ -209,13 +209,6 @@
     font-weight: 680;
   }
   .footer p { margin: 0; }
-  .footer .voice-compatibility {
-    flex-basis: 100%;
-    max-width: 72ch;
-    font-size: .76rem;
-    font-weight: 560;
-    line-height: 1.5;
-  }
   .volume-control { display: flex; align-items: center; gap: 8px; min-height: 30px; }
   .volume-control input { width: clamp(108px, 26vw, 152px); margin: 0; accent-color: #3b7152; cursor: pointer; }
   .volume-control input:focus-visible { outline: 2px solid #21705e; outline-offset: 4px; }
@@ -233,6 +226,7 @@
   .intro::backdrop { background: #223a30b8; }
   .intro h2 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.55rem); line-height: 1; letter-spacing: -.055em; }
   .intro-story { margin: 10px 0 16px; color: var(--muted); font-size: .95rem; line-height: 1.45; }
+  .intro-compatibility { margin: 0 0 12px; padding: 8px 10px; border: 1px solid #cbc5a8; border-radius: 8px; color: var(--muted); font-size: .76rem; line-height: 1.4; }
   .intro-commands { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .intro-command { padding: 10px 12px; border: 2px solid var(--ink); border-radius: 10px; background: var(--lime); }
   .intro-command:last-child { background: var(--pink); }
@@ -306,13 +300,13 @@
       <span class="volume-value" id="volume-value" aria-hidden="true">85%</span>
     </div>
     <p id="voice-status" role="status">Micrófono apagado.</p>
-    <p class="voice-compatibility" id="voice-compatibility">Los comandos por micrófono se probaron en Google Chrome y Microsoft Edge. Su disponibilidad puede variar según el navegador y los permisos del micrófono. También podés jugar con los botones o el teclado.</p>
     <p>Teclado: ↑ o espacio para saltar · ↓ para agacharte</p>
   </div>
 
-  <dialog class="intro" id="intro" aria-labelledby="intro-title" aria-describedby="intro-story">
+  <dialog class="intro" id="intro" aria-labelledby="intro-title" aria-describedby="intro-story intro-compatibility">
     <h2 id="intro-title">El viaje de la ranita</h2>
     <p class="intro-story" id="intro-story">La ranita salió de su casita para visitar a su novia. Ayudala a cruzar el charco y esquivar 20 obstáculos para llegar a la casa donde la espera.</p>
+    <p class="intro-compatibility" id="intro-compatibility">Los comandos por micrófono no están disponibles en todos los navegadores. Se probaron en Google Chrome y Microsoft Edge. Si no funcionan, podés jugar con los botones o el teclado.</p>
     <div class="intro-commands" aria-label="Comandos de voz">
       <section class="intro-command">
         <h3>Decí «salta»</h3>
@@ -1032,10 +1026,6 @@ const speech = {
 const mic = get('mic');
 const micLabel = get('mic-label');
 const voiceStatus = get('voice-status');
-const voiceCompatibility = get('voice-compatibility');
-if (navigator.brave?.isBrave) {
-  voiceCompatibility.textContent = 'Brave puede limitar el reconocimiento de voz. Se probó en Google Chrome y Microsoft Edge; también podés jugar con los botones o el teclado.';
-}
 
 function setVoiceStatus(message) {
   voiceStatus.textContent = message;
@@ -1204,15 +1194,12 @@ function listen(session) {
       speech.retry = setTimeout(() => listen(session), 320);
       return;
     }
-    const networkMessage = navigator.brave?.isBrave
-      ? 'Brave puede limitar el reconocimiento de voz. Probá en Google Chrome o Microsoft Edge; también podés jugar con botones o teclado.'
-      : 'El micrófono puede tener permiso, pero el servicio de voz del navegador no respondió. Intentá activarlo de nuevo.';
     const message = {
       'not-allowed': 'Permiso de micrófono bloqueado. Habilitalo desde el navegador o usá los botones.',
-      'service-not-allowed': 'Este navegador no habilitó el reconocimiento de voz. Probá en Google Chrome o Microsoft Edge.',
+      'service-not-allowed': 'Este navegador no habilitó el reconocimiento de voz. Podés jugar con los botones o el teclado.',
       'audio-capture': 'No se encontró un micrófono disponible.',
-      'network': networkMessage,
-      'language-not-supported': 'Este navegador no reconoce la voz en español. Probá en Google Chrome o Microsoft Edge.'
+      'network': 'El micrófono puede tener permiso, pero el servicio de voz del navegador no respondió. Intentá activarlo de nuevo.',
+      'language-not-supported': 'Este navegador no reconoce la voz en español. Podés jugar con los botones o el teclado.'
     }[event.error];
     stopVoice(message || 'Se interrumpió el reconocimiento de voz. Podés reintentarlo.');
   };
@@ -1221,7 +1208,7 @@ function listen(session) {
     speech.instance = null;
     speech.listening = false;
     if (!startedAudio && ++speech.startFailures >= 3) {
-      stopVoice('El navegador cerró el micrófono antes de escuchar. Probá volver a activarlo en Google Chrome o Microsoft Edge.');
+      stopVoice('El navegador cerró el micrófono antes de escuchar. Revisá sus permisos o usá los botones y el teclado.');
       return;
     }
     setVoiceStatus('Reconectando el micrófono…');
@@ -1230,14 +1217,14 @@ function listen(session) {
   try {
     recognition.start();
   } catch {
-    stopVoice('El navegador no pudo iniciar el micrófono. Probá en Google Chrome o Microsoft Edge.');
+    stopVoice('El navegador no pudo iniciar el micrófono. Revisá sus permisos o usá los botones y el teclado.');
   }
 }
 
 async function enableVoice() {
   if (speech.wanted) return;
   if (!SpeechRecognition) {
-    setVoiceStatus('Este navegador no ofrece reconocimiento de voz. Probá en Google Chrome o Microsoft Edge, o usá los botones.');
+    setVoiceStatus('Este navegador no ofrece reconocimiento de voz. Podés jugar con los botones o el teclado.');
     return;
   }
   const session = ++speech.session;

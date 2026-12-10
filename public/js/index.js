@@ -90,13 +90,11 @@ function mostrarDetalle(item, tipo){
             modal.element.find(".modal-footer").toggleClass("detail-modal-footer", Boolean(url));
             const boton = modal.element.find(".modal-footer [name='detail-link']");
             if(boton.length){
-                boton.html(textoEnlace).on("click", () => {
-                    if(url.origin === window.location.origin){
-                        window.location.assign(url.href);
-                    }else{
-                        window.open(url.href, "_blank", "noopener,noreferrer");
-                    }
-                });
+                const enlace = $("<a>")
+                    .attr({ href: url.href, target: "_blank", rel: "noopener noreferrer", name: "detail-link" })
+                    .addClass("btn btn-dark ms-2")
+                    .html(textoEnlace);
+                boton.replaceWith(enlace);
             }
             modal.element.find(".modal-title").html(item.name);
             const cuerpo = modal.element.find(".modal-body");
