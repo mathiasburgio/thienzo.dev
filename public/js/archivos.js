@@ -157,48 +157,56 @@ function crearTarjetaImagen(imagen){
     const articulo = crearElemento("article", "image-item");
     articulo.dataset.name = imagen.name;
 
-    const vista = document.createElement("img");
-    vista.src = imagen.url;
-    vista.alt = "Vista previa de " + imagen.name;
-    vista.loading = "lazy";
-    articulo.append(vista);
-
-    const contenido = crearElemento("div", "image-item-body");
+    const contenido = crearElemento("div", "image-item-info");
     contenido.append(crearElemento("p", "image-item-name", imagen.name));
+    articulo.append(contenido);
 
-    const enlace = crearElemento("a", "image-item-url", new URL(imagen.url, location.origin).href);
+    const acciones = crearElemento("div", "image-item-actions");
+    const enlace = crearElemento("a", "", "Ver");
     enlace.href = imagen.url;
     enlace.target = "_blank";
     enlace.rel = "noopener noreferrer";
     enlace.setAttribute("aria-label", "Abrir " + imagen.name + " en una pestaña nueva");
-    contenido.append(enlace);
-
-    const entrada = document.createElement("input");
-    entrada.type = "text";
-    entrada.maxLength = 80;
-    entrada.value = imagen.name.replace(/\.[^.]+$/, "");
-    entrada.setAttribute("aria-label", "Nuevo nombre para " + imagen.name);
-    entrada.dataset.imageRename = "";
-    contenido.append(entrada);
-
-    const acciones = crearElemento("div", "image-item-actions");
-    const renombrar = crearElemento("button", "", "Renombrar");
-    renombrar.type = "button";
-    renombrar.dataset.action = "renombrar";
-    acciones.append(renombrar);
+    acciones.append(enlace);
 
     const copiar = crearElemento("button", "", "Copiar URL");
     copiar.type = "button";
     copiar.dataset.action = "copiar";
     acciones.append(copiar);
 
+    const renombrar = crearElemento("button", "", "Renombrar");
+    renombrar.type = "button";
+    renombrar.dataset.action = "renombrar";
+    acciones.append(renombrar);
+
     const eliminar = crearElemento("button", "image-delete", "Eliminar");
     eliminar.type = "button";
     eliminar.dataset.action = "eliminar";
     acciones.append(eliminar);
+    articulo.append(acciones);
 
-    contenido.append(acciones);
-    articulo.append(contenido);
+    const editor = crearElemento("div", "image-item-rename");
+    editor.hidden = true;
+    const entrada = document.createElement("input");
+    entrada.type = "text";
+    entrada.maxLength = 80;
+    entrada.value = imagen.name.replace(/\.[^.]+$/, "");
+    entrada.setAttribute("aria-label", "Nuevo nombre para " + imagen.name);
+    entrada.dataset.imageRename = "";
+    editor.append(entrada);
+
+    const accionesEdicion = crearElemento("div", "image-item-edit-actions");
+    const guardar = crearElemento("button", "", "Guardar");
+    guardar.type = "button";
+    guardar.dataset.action = "guardar-renombre";
+    accionesEdicion.append(guardar);
+
+    const cancelar = crearElemento("button", "", "Cancelar");
+    cancelar.type = "button";
+    cancelar.dataset.action = "cancelar-renombre";
+    accionesEdicion.append(cancelar);
+    editor.append(accionesEdicion);
+    articulo.append(editor);
     return articulo;
 }
 
@@ -291,6 +299,17 @@ async function gestionarImagen(event){
     const tarjeta = boton.closest(".image-item");
     const nombre = tarjeta.dataset.name;
     const accion = boton.dataset.action;
+
+    if(accion === "renombrar"){
+        const editor = tarjeta.querySelector(".image-item-rename");
+        editor.hidden = false;
+        tarjeta.querySelector("[data-image-rename]").focus();
+        return;
+    }
+    if(accion === "cancelar-renombre"){
+        tarjeta.querySelector(".image-item-rename").hidden = true;
+        return;
+    }
     if(accion === "eliminar" && !confirm(`¿Eliminar la imagen «${nombre}»? Dejará de estar disponible en las páginas que la usen.`)) return;
     if(accion === "copiar"){
         const url = new URL("/uploads/images/" + encodeURIComponent(nombre), location.origin).href;
@@ -304,7 +323,7 @@ async function gestionarImagen(event){
     }
 
     let cuerpo;
-    if(accion === "renombrar"){
+    if(accion === "guardar-renombre"){
         const nuevoNombre = tarjeta.querySelector("[data-image-rename]").value.trim();
         if(!nuevoNombre){
             actualizarEstado(ESTADO_LISTA_IMAGENES, "Ingresá un nombre nuevo para la imagen.", "error");
@@ -317,7 +336,8 @@ async function gestionarImagen(event){
 
     boton.disabled = true;
     try{
-        const respuesta = await fetch(URL_IMAGENES + "/" + accion, {
+        const endpoint = accion === "eliminar" ? "eliminar" : "renombrar";
+        const respuesta = await fetch(URL_IMAGENES + "/" + endpoint, {
             method: "POST",
             headers: encabezadosAdministracion({ "Content-Type": "application/json" }),
             body: JSON.stringify(cuerpo),
