@@ -1,0 +1,109 @@
+/*pre-cortina-style*/
+.overflow-hidden{
+    overflow: hidden;
+}
+.overflow-auto{
+    overflow: auto;
+}
+
+:root{
+    --color-whatsapp: #25d366;
+    --color-facebook: #3b5998;
+    --color-youtube: #c4302b;
+}
+.cp{
+    cursor: pointer;
+}
+.bg-glass{
+    background: rgba( 255, 255, 255, 0.25 );
+    backdrop-filter: blur( 1.5px );
+    -webkit-backdrop-filter: blur( 1.5px );
+    border-radius: 10px;
+    border: 1px solid rgba( 255, 255, 255, 0.18 );
+}
+.bg-instagram{
+    background: #833ab4;
+    background: linear-gradient(
+        to right,
+        #833ab4,#fd1d1d,#fcb045
+    );
+}
+.line-through, .tachado{
+    text-decoration:line-through;
+}
+#cortina{
+    height: 100vh;
+    width: 100vw;
+    top: 0;
+    left:0;
+    font-size: 3rem;
+    position: absolute;
+    z-index: 100000;
+}
+.wrapper{
+    /*opacity: 0;
+     min-height: 100vh;
+    width: 100vw;
+    top: 0;
+    left:0;
+    position: absolute; */
+}
+.nav-logout{
+    color: var(--bs-danger) !important;
+}
+/* También alcanza a los controles que se insertan al abrir un modal. */
+body:not([data-plan="profesional"]):not([data-plan="premium"]) [data-plan-minimo="profesional"],
+body:not([data-plan="premium"]) [data-plan-minimo="premium"]{
+    display: none !important;
+}
+.nav-logout:hover{
+    background-color: var(--bs-danger) !important;
+    color: white !important;
+}
+.nav-top-button{
+    width: 38px;
+    padding-left:0;
+    padding-right:0;
+    margin-right: 5px;
+}
+#btn-ayuda.ayuda-pendiente{
+    animation: ayuda-pulso 2.5s ease-in-out infinite;
+}
+@keyframes ayuda-pulso{
+    50% { box-shadow: 0 0 0 4px rgba(0, 123, 255, .3); }
+}
+@media (prefers-reduced-motion: reduce){
+    #btn-ayuda.ayuda-pendiente{ animation: none; }
+}
+body.table-uppercase table{
+    text-transform: uppercase;
+}
+html[data-bs-theme="dark"] .swal2-toast{
+    background-color: var(--bs-tertiary-bg) !important;
+    color: var(--bs-body-color) !important;
+}
+html[data-bs-theme="dark"] .swal2-title{
+    font-weight: bold;
+    color: var(--bs-body-color) !important;
+}
+
+body.thead-mode-sticky table th{
+    position: sticky;
+    top:0;
+}
+body.sidebar-reducido.sidebar-mini.sidebar-collapse .app-sidebar{
+    margin-left: 0;
+}
+body.sidebar-reducido.sidebar-mini.sidebar-collapse .app-wrapper{
+    grid-template-columns: 4.6rem minmax(0, 1fr);
+}
+body.compact-mode.sidebar-reducido.sidebar-mini.sidebar-collapse .app-wrapper{
+    grid-template-columns: 3.1rem minmax(0, 1fr);
+}
+.title{
+    font-weight: bold;
+    font-size: 1.2rem;
+    border-bottom: solid 2px royalblue;
+    margin-top: 3rem;
+    margin-bottom: 1rem;
+}

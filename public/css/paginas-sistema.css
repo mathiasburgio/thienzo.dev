@@ -1,0 +1,48 @@
+.pagina{min-height:100vh;display:flex;flex-direction:column;padding:30px clamp(20px,6vw,90px) 22px}
+.cabecera,.pie{width:min(1280px,100%);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.marca{color:var(--ink);font-size:27px;font-weight:800;letter-spacing:-1.8px;line-height:1}
+.marca span{color:var(--accent)}
+.cabecera-detalle{color:var(--muted);font-size:12px;font-weight:600}
+.contenido{width:min(1120px,100%);flex:1;margin:45px auto;display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);overflow:hidden;border:1px solid var(--line);border-radius:28px;background:var(--paper);box-shadow:0 25px 80px #172b4a12}
+.ilustracion{position:relative;min-height:520px;overflow:hidden;padding:clamp(30px,5vw,56px);display:flex;flex-direction:column;justify-content:space-between;background:#151923;color:#fff}
+.ilustracion::before,.ilustracion::after{position:absolute;content:"";border:1px solid #8caeff33;border-radius:50%;pointer-events:none}
+.ilustracion::before{width:480px;height:480px;left:-185px;bottom:-230px}
+.ilustracion::after{width:580px;height:580px;right:-365px;top:-200px}
+.ilustracion>*{position:relative;z-index:1}
+.etiqueta{display:inline-flex;align-items:center;gap:9px;width:fit-content;color:#c7d8ff;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.etiqueta::before{width:7px;height:7px;border-radius:50%;background:#8caeff;box-shadow:0 0 0 4px #8caeff20;content:""}
+.figura{width:min(280px,75%);aspect-ratio:1;align-self:center;display:grid;place-items:center;border:1px solid #8caeff38;border-radius:50%;background:radial-gradient(circle,#8caeff20,transparent 70%)}
+.figura-centro{width:68%;aspect-ratio:1;display:grid;place-items:center;border:1px solid #8caeff40;border-radius:50%;background:#8caeff12;color:#c7d8ff}
+.icono-error{width:38%;height:38%}
+.ilustracion-titulo{max-width:310px;margin:0 0 8px;font-size:clamp(22px,2.6vw,30px);font-weight:700;line-height:1.2;letter-spacing:-.04em}
+.ilustracion-texto{max-width:330px;margin:0;color:#b9c3d4;font-size:14px;line-height:1.65}
+.tarjeta{display:flex;flex-direction:column;justify-content:center;padding:clamp(32px,6vw,76px);background:var(--paper);color:var(--ink)}
+.codigo{margin-bottom:17px;color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.tarjeta h1{max-width:490px;margin:0 0 17px;font-size:clamp(34px,4vw,51px);font-weight:800;line-height:1.08;letter-spacing:-.055em}
+.descripcion{max-width:430px;margin:0;color:var(--muted);font-size:16px;line-height:1.75}
+.acciones{display:grid;gap:10px;margin-top:32px}
+.accion{min-height:52px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:700;text-decoration:none;transition:transform .18s ease,background .18s ease,border-color .18s ease}
+.accion:hover{transform:translateY(-2px)}
+.accion:focus-visible,.marca:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.accion svg{width:18px;height:18px}
+.accion-principal{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.accion-principal:hover{filter:brightness(.92);color:var(--bg)}
+.accion-secundaria{background:var(--soft);color:var(--ink)}
+.accion-secundaria:hover{border-color:var(--accent);color:var(--ink)}
+.nota{display:flex;align-items:flex-start;gap:10px;margin:25px 0 0;color:var(--muted);font-size:12px;line-height:1.55}
+.nota a{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.pie{color:var(--muted);font-size:12px}
+@media(max-width:767px){
+    .pagina{padding:22px 18px}
+    .cabecera-detalle{display:none}
+    .contenido{grid-template-columns:1fr;margin:28px auto;border-radius:22px}
+    .ilustracion{min-height:235px;padding:26px}
+    .figura{position:absolute;top:40px;right:25px;width:96px}
+    .ilustracion-titulo{max-width:190px;font-size:22px}
+    .ilustracion-texto{max-width:210px;font-size:12px}
+    .tarjeta{padding:35px 26px}
+    .tarjeta h1{font-size:34px}
+    .descripcion{font-size:15px}
+    .pie{align-items:flex-start;flex-direction:column;gap:4px}
+}
+@media(prefers-reduced-motion:reduce){.accion{transition:none}}

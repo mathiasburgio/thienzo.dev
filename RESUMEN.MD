@@ -1,0 +1,57 @@
+# Resumen del proyecto
+
+## Objetivo y alcance inicial
+
+Página personal de un desarrollador de software. Debe transmitir profesionalismo, disposición a experimentar y buscar soluciones fuera de lo convencional, y espacio para el humor.
+
+En catálogos y páginas de servicios, priorizar el contenido principal y evitar introducciones repetitivas; en los modales, mostrar primero la información o decisión relevante. La página principal puede dedicar más espacio a presentar la identidad personal.
+
+Las páginas de error 403 y 404 usan la plantilla de `RULES`, adaptada a la identidad, navegación y tema visual del sitio.
+
+Se recuperaron de `OLD` el `index`, el catálogo de hardware y la página de servicio técnico. Servicio técnico es la única página del servicio; se descartó la página separada de reparaciones. El resto de las secciones y funcionalidades de la primera versión está pendiente de definir.
+
+## Usuarios y acciones principales
+
+Los visitantes previstos son potenciales clientes que buscan soporte técnico, hardware o desarrollo de software, y personas curiosas. También habrá administradores que podrán subir archivos.
+
+El servicio de asesoramiento para analizar o comparar publicaciones de equipos de tiendas externas cuesta, por ahora, $80.000.
+
+El horario de atención es de 9:00 a 13:00 y de 15:00 a 19:00. La atención fuera de horario tiene un costo extra y está sujeta a disponibilidad.
+
+Las acciones concretas de cada perfil están pendientes de definir.
+
+## Usuarios simultáneos, carga y cuellos de botella
+
+Se espera una concurrencia muy baja; la página no está pensada para consumo masivo. No se definieron cifras para el uso habitual y los picos, ni operaciones con mayor carga o posibles cuellos de botella.
+
+## Uso simple o multitenant
+
+Sistema de uso simple para una sola cuenta, sin multitenant.
+
+## Base de datos
+
+La primera etapa no usará base de datos. Para una futura integración con MongoDB se incorporaron el servicio de conexión de ejemplo, la dependencia Mongoose y una variable `MONGO_URI` de ejemplo. La conexión permanece sin activar.
+
+## Cobros y modalidad
+
+Por el momento no habrá cobros desde el sistema.
+
+## Subidas y almacenamiento de archivos
+
+La página `/archivos` permite descargar y reemplazar los seis JSON de la portada y del catálogo. Las operaciones requieren la contraseña `ARCHIVOS_PASSWORD` y comparten `createLimit(8, 15)` por IP; cuentan tanto las solicitudes exitosas como las fallidas. La subida acepta archivos JSON de hasta 1 MB mediante Multer. El servidor valida el contenido y reemplaza el archivo de forma atómica en `uploads/data/`, que se publica en `/uploads/data/`; `uploads/` está excluido de Git. Los ejemplos descargables se guardan en `public/resources/templates/`.
+
+Los elementos de esos JSON pueden tener una propiedad booleana `hide`: `true` evita que se muestren en la portada y el catálogo; `false` o la ausencia de la propiedad permiten mostrarlos. La interfaz y la validación de subida usan `hide` sin compatibilidad con la propiedad anterior.
+
+Los campos de contenido administrados en JSON (descripciones, detalles, categorías, estados, captions y aclaraciones) se interpretan como HTML. El nombre, el texto alternativo de imágenes, los precios y las URLs conservan su tratamiento como texto, dato numérico o dirección validada. En Inicio, las descripciones de las tarjetas se limitan a tres líneas y el modal muestra el contenido completo.
+
+## Estrategia de pruebas
+
+No se crearán ni ejecutarán tests para este proyecto.
+
+## Decisiones y dudas pendientes
+
+Se inicia una nueva etapa desde cero. Las decisiones anteriores y el contenido de `OLD/` no se consideran vigentes salvo que el usuario los confirme.
+
+- Definir las secciones, funcionalidades y acciones de los visitantes para la primera versión.
+- Definir tipos de archivos adicionales y su organización en el almacenamiento local.
+- Precisar, si resulta necesario, estimaciones de concurrencia y posibles operaciones de mayor carga.

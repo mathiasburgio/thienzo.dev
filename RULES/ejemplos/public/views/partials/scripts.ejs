@@ -1,0 +1,56 @@
+<script src="/resources/cdns/jquery-3.7.1.min.js"></script>
+<script src="/resources/cdns/bootstrap-5.3.9/js/bootstrap.bundle.min.js"></script>
+<script src="/resources/cdns/adminlte-4.10.5/js/adminlte.min.js"></script>
+<script src="/resources/cdns/sweetalert2/sweetalert2.all.min.js"></script>
+<script src="/resources/cdns/FileSaver.js"></script>
+<script src="/resources/cdns/exceljs.min.js"></script>
+<script src="/resources/cdns/JsBarcode.all.min.js"></script>
+<script src="/resources/cdns/qrcode.min.js"></script>
+<!-- IMask 7.6.1, usado por NumberFormatter -->
+<script src="/resources/cdns/imask.min.js"></script>
+<script src="/resources/cdns/dexie-4.2.0.min.js"></script>
+<script src="/resources/cdns/browser-image-compression-2.0.2.min.js"></script>
+
+<script src="/resources/utils.js"></script>
+<script src="/resources/modal.js"></script>
+<script src="/resources/number-formatter.js"></script>
+<script src="/resources/menu.js"></script>
+<script src="/resources/dropdown-searcher.js"></script>
+<script src="/resources/impresor.js"></script>
+<script src="/resources/job-printer-front.js"></script>
+<script src="/resources/simple-crud.js"></script>
+<script src="/resources/table-selector.js"></script>
+
+<script>
+    // Si el inicio tarda más de cinco segundos, mostrar las opciones de recuperación.
+    setTimeout(()=>{
+        $("#acciones-cortina").removeClass("d-none");
+        $("#label-cargando:not([data-error])").text("Esto está tardando más de la cuenta…");
+    }, 5_000);
+
+    var modal, utils, numberFormatter, menu, impresor, primordial;
+    var localDB = null;
+
+    async function boilerplate(loadPrimordial=true){
+        utils = new Utils();
+        modal = new Modal();
+        numberFormatter = new NumberFormatter();
+        menu = new Menu();
+        impresor = new Impresor();
+
+        if(!loadPrimordial) return true;
+        try{
+            primordial = await $.get({url: "/primordial", dataType: "json", timeout: 6_000});
+            const email = primordial.usuario?.email;
+            $("#emailUsuario").text(email || "").toggleClass("d-none", !email);
+
+            // Si la página necesita IndexedDB, puede inicializar Dexie aquí con el esquema del proyecto.
+            return true;
+        }catch(err){
+            primordial = null;
+            $("#label-cargando").attr("data-error", "true").text(err.message || "No se pudo cargar la información del sistema.");
+            $("#acciones-cortina").removeClass("d-none");
+            return false;
+        }
+    }
+</script>

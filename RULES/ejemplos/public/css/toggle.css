@@ -1,0 +1,99 @@
+
+/*
+<label>
+    <input type='checkbox' class='toggle'>
+    Click me!
+</label>
+*/
+input[type='checkbox'].toggle {
+    --toggle-width: 1.75rem;
+    --toggle-height: 1.15rem;
+    --toggle-dot-size: .75rem;
+    --toggle-dot-offset: .2rem;
+    --toggle-color: green;
+
+    margin-top: -2px;
+    margin-right: 10px;
+    appearance: none;
+    position: relative;
+    display: inline-block;
+    background: lightgrey;
+    height: var(--toggle-height);
+    width: var(--toggle-width);
+    vertical-align: middle;
+    border-radius: 2rem;
+    box-shadow: 0px 1px 3px #0003 inset;
+    transition: 0.25s linear background;
+    cursor: pointer;
+}
+
+input[type='checkbox'].toggle::before {
+    content: "";
+    display: block;
+    width: var(--toggle-dot-size);
+    height: var(--toggle-dot-size);
+    background: #fff;
+    border-radius: 1.2rem;
+    position: absolute;
+    top: var(--toggle-dot-offset);
+    left: var(--toggle-dot-offset);
+    box-shadow: 0px 1px 3px #0003;
+    transition: 0.1s linear transform;
+    transform: translateX(0rem);
+}
+
+input[type='checkbox'].toggle:checked {
+    background: var(--toggle-color);
+}
+input[type='checkbox'].toggle:checked::before {
+    transform: translateX(calc(var(--toggle-width) - var(--toggle-dot-size) - var(--toggle-dot-offset) - var(--toggle-dot-offset)));
+}
+
+input[type='checkbox'].toggle.toggle-discontinuo {
+    margin: 0;
+    --toggle-color: #dc3545;
+}
+
+input[type='checkbox'].toggle.toggle-sm {
+    --toggle-width: 1.5rem;
+    --toggle-height: 1rem;
+    --toggle-dot-size: .65rem;
+    --toggle-dot-offset: .175rem;
+}
+
+input[type='checkbox'].toggle.toggle-lg {
+    --toggle-width: 2.5rem;
+    --toggle-height: 1.5rem;
+    --toggle-dot-size: 1.1rem;
+    --toggle-dot-offset: .2rem;
+}
+
+input[type='checkbox'].toggle.toggle-primary { --toggle-color: var(--bs-primary, #0d6efd); }
+input[type='checkbox'].toggle.toggle-secondary { --toggle-color: var(--bs-secondary, #6c757d); }
+input[type='checkbox'].toggle.toggle-success { --toggle-color: var(--bs-success, #198754); }
+input[type='checkbox'].toggle.toggle-danger { --toggle-color: var(--bs-danger, #dc3545); }
+input[type='checkbox'].toggle.toggle-warning { --toggle-color: var(--bs-warning, #ffc107); }
+input[type='checkbox'].toggle.toggle-info { --toggle-color: var(--bs-info, #0dcaf0); }
+input[type='checkbox'].toggle.toggle-light { --toggle-color: var(--bs-light, #f8f9fa); }
+input[type='checkbox'].toggle.toggle-dark { --toggle-color: var(--bs-dark, #212529); }
+
+input[type='checkbox'].toggle.toggle-light:checked::before {
+    background: #495057;
+}
+
+input[type='checkbox'].toggle:focus-visible {
+    outline: 2px solid var(--bs-primary, #0d6efd);
+    outline-offset: 2px;
+}
+
+input[type='checkbox'].toggle:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    input[type='checkbox'].toggle,
+    input[type='checkbox'].toggle::before {
+        transition: none;
+    }
+}

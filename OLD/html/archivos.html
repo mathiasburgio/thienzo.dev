@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Archivos de contenido — Thienzo</title>
+    <link rel="icon" type="image/svg+xml" href="/resources/favicon.svg">
+    <script src="/js/tema.js"></script>
+    <link rel="stylesheet" href="/css/index.css">
+    <style>
+        .files-page{width:min(580px,calc(100% - 32px));margin:60px auto 80px}.files-page h1{font-size:clamp(30px,6vw,42px);letter-spacing:-.045em;line-height:1.1;margin:28px 0 12px}.files-page>p{color:var(--muted);font-size:15px}.files-form{margin-top:28px;padding:26px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);display:grid;gap:20px}.field{display:grid;gap:7px}.field label{font-size:14px;font-weight:700}.field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:15px}.field input:focus-visible,.field select:focus-visible,.files-actions button:focus-visible{outline:3px solid #8bb0ff;outline-offset:2px}.field small,.files-help{font-size:13px;color:var(--muted);line-height:1.5}.files-actions{display:flex;flex-wrap:wrap;gap:10px}.files-actions button{cursor:pointer}.files-actions [hidden]{display:none}.files-actions button:disabled{opacity:.6;cursor:wait}.files-status{font-size:14px;min-height:1.5em}.files-status.error{color:#a12d2d}.files-status.success{color:#1d6a46}@media(max-width:500px){.files-page{margin-top:32px}.files-form{padding:20px}.files-actions button{flex:1}}
+    </style>
+    <script src="/js/archivos.js" defer></script>
+</head>
+<body>
+    <main class="files-page">
+        <a class="brand" href="/">thienzo<span>.</span>dev</a>
+        <h1>Archivos de contenido</h1>
+        <p>Descargá el contenido actual para editarlo y subilo nuevamente para actualizar el sitio. También podés descargar un ejemplo para usar sus campos como guía.</p>
+        <form class="files-form" id="files-form">
+            <div class="field"><label for="name">Contenido</label><select id="name" name="name">
+                <option value="hardware.json">Catálogo de hardware</option>
+                <option value="inicio-productos.json">Productos de la portada</option>
+                <option value="inicio-proyectos.json">Proyectos de la portada</option>
+                <option value="inicio-laboratorio.json">Laboratorio</option>
+                <option value="inicio-publicaciones.json">Publicaciones</option>
+                <option value="inicio-asistencia.json">Asistencia técnica</option>
+            </select></div>
+            <div class="field"><label for="password">Contraseña</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+            <div class="field"><label for="file">Archivo para subir</label><input id="file" name="file" type="file" accept=".json,application/json"><small>Subí un array JSON de hasta 1 MB.</small></div>
+            <div class="files-actions">
+                <a class="btn btn-light" id="template-download" href="/resources/templates/inicio-productos.json" download="inicio-productos.json">Descargar ejemplo</a>
+                <button class="btn btn-dark" type="submit" name="action" value="subir">Subir archivo</button>
+                <button class="btn btn-light" type="submit" name="action" value="descargar">Descargar archivo</button>
+            </div>
+            <p id="files-status" class="files-status" role="status" aria-live="polite"></p>
+        </form>
+        <p class="files-help">La subida reemplaza todo el archivo elegido. Para conservar lo publicado, descargá el contenido actual y copiá allí las entradas del ejemplo. Descargá una copia antes de editarlo. Estos contenidos son públicos y no deben contener contraseñas.</p>
+    </main>
+</body>
+</html>

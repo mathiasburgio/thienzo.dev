@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f9fb">
+    <meta name="description" content="Catálogo de computadoras, componentes y equipamiento informático de Thienzo.">
+    <title>Catálogo de hardware — Thienzo</title>
+    <link rel="icon" type="image/svg+xml" href="/resources/media/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <script src="/js/hardware.js"></script>
+    <link rel="stylesheet" href="/resources/cdns/bootstrap-5.3.9/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/index.css">
+    <link rel="stylesheet" href="/css/servicio-tecnico.css">
+    <link rel="stylesheet" href="/css/hardware.css">
+    <script src="/resources/cdns/jquery-3.7.1.min.js" defer></script>
+    <script src="/resources/cdns/bootstrap-5.3.9/js/bootstrap.bundle.min.js" defer></script>
+    <script src="/resources/modal.js" defer></script>
+    <script src="/resources/contacto.js" defer></script>
+</head>
+<body>
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <header class="header"><div class="wrap nav">
+        <a class="brand" href="/" aria-label="Thienzo.dev, inicio">thienzo<span>.</span>dev</a>
+        <nav class="service-nav" aria-label="Navegación principal">
+                <a href="/">Inicio</a>
+                <a href="/hardware" aria-current="page">Hardware</a>
+                <a href="/servicio-tecnico">Servicio técnico</a>
+                <a class="btn btn-dark btn-small" href="/#contacto">Contacto <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+            </nav>
+        <div class="theme-control"><input class="theme-toggle" type="checkbox" id="dark-mode" aria-label="Modo oscuro"><label class="theme-switch" for="dark-mode" title="Cambiar entre modo claro y oscuro"><i class="fa-solid fa-sun" aria-hidden="true"></i><i class="fa-solid fa-moon" aria-hidden="true"></i></label></div>
+            <details class="mobile-nav">
+                <summary>Menú <i class="fa-solid fa-bars" aria-hidden="true"></i></summary>
+                <nav class="menu" aria-label="Navegación móvil">
+                    <a href="/">Inicio</a>
+                    <a href="/hardware" aria-current="page">Hardware</a>
+                    <a href="/servicio-tecnico">Servicio técnico</a>
+                    <a href="/#contacto">Contacto</a>
+                </nav>
+            </details>
+    </div></header>
+    <main id="main" class="wrap">
+        <section id="catalogo" class="section" aria-labelledby="products-title">
+            <div class="section-head">
+                <div>
+                    <h1 id="products-title">Catálogo de hardware</h1>
+                    <p>Computadoras, componentes y equipamiento informático.</p>
+                </div>
+            </div>
+            <div id="catalog-products" class="catalog-grid" aria-live="polite"></div>
+            <p id="catalog-status" class="catalog-status" role="status">Cargando productos…</p>
+            <noscript><p class="catalog-status">Activá JavaScript para ver los productos del catálogo.</p></noscript>
+        </section>
+        <section class="section" aria-labelledby="guia-compra-title">
+            <div class="purchase-card">
+                <h2 id="guia-compra-title">¿En qué fijarte al elegir una computadora?</h2>
+                <p>Como referencia general, buscá un equipo con AMD Ryzen 3 o superior, o Intel de 8.ª generación en adelante; al menos 8 GB de RAM y 240 GB de almacenamiento. En notebooks, suelo preferir Dell y Lenovo. Las características necesarias pueden variar según el uso.</p>
+                <p><strong>¿Querés que revise una publicación de otra tienda?</strong> El servicio de asesoramiento para analizar y comparar equipos externos tiene un costo de <strong>$80.000.</strong></p>
+            </div>
+        </section>
+        <section class="section" aria-labelledby="installation-title"><div class="hardware"><div class="hw-icon"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i></div><div><h2 id="installation-title">¿Necesitás asistencia técnica?</h2><p>Consultá el costo estimado según el servicio, la urgencia y el horario, y coordiná la atención.</p></div><a class="btn btn-light" href="/servicio-tecnico">Ver servicio técnico <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div></section>
+        <section class="section spacer-bottom" aria-labelledby="contact-title"><div class="contact"><div><p class="eyebrow">Contacto</p><h2 id="contact-title">¿Tenés alguna consulta?</h2><p>Consultá por productos y coordinemos la atención.</p></div><a class="btn" href="/#contacto">Ir a contacto <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div></section>
+    </main>
+    <footer class="footer"><div class="wrap foot-row"><div class="foot-brand"><a class="brand" href="/">thienzo<span>.</span>dev</a><p>Mathias Burgio · Roque Pérez, Argentina</p></div><nav class="footlinks" aria-label="Enlaces del pie"><a href="/">Inicio</a><a href="/hardware">Hardware</a><a href="/servicio-tecnico">Servicio técnico</a><a href="/#contacto">Contacto</a></nav></div></footer>
+    <div id="modales" style="display: none;"></div>
+</body>
+</html>

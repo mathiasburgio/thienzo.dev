@@ -1,0 +1,39 @@
+{
+  "name": "proyecto-base",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Base para proyectos Node.js con los servicios y ejemplos de Thienzo.",
+  "main": "main.js",
+  "engines": {
+    "node": ">=22.21.0"
+  },
+  "scripts": {
+    "start": "pm2 start main.js --name proyecto-base --max-memory-restart 512M",
+    "start:backup": "pm2 start services/backuper.js --name proyecto-base-backup --max-memory-restart 512M",
+    "backup:now": "node services/backuper.js --now",
+    "usuario:habilitar": "node scripts/usuarios.js habilitar",
+    "usuario:deshabilitar": "node scripts/usuarios.js deshabilitar"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.800.0",
+    "@aws-sdk/s3-request-presigner": "^3.800.0",
+    "axios": "^1.8.4",
+    "bcrypt": "^6.0.0",
+    "connect-mongo": "^6.0.0",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "form-data": "^4.0.2",
+    "helmet": "^8.0.0",
+    "mercadopago": "^3.3.0",
+    "mongodb": "^6.12.0",
+    "mongoose": "^8.9.5",
+    "multer": "^2.5.0",
+    "node-7z": "^3.0.0",
+    "node-cron": "^3.0.3",
+    "pm2": "^6.0.0",
+    "sharp": "^0.34.0",
+    "zod": "^3.24.1"
+  }
+}

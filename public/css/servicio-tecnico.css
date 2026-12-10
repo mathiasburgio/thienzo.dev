@@ -1,0 +1,31 @@
+.service-nav{display:flex;align-items:center;gap:24px;margin-left:auto;font-size:13px;font-weight:600;color:var(--muted)}
+.service-nav a:hover{color:var(--accent)}
+.service-nav .btn-dark:hover{color:var(--button-ink)}
+.hardware h2{font-size:18px;letter-spacing:-.03em}
+#servicios{border-top:0;padding-top:42px}#servicios h1{font-size:clamp(27px,3.2vw,38px);font-weight:700;line-height:1.25;letter-spacing:-.045em}
+.extra-card,.purchase-card{border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);padding:28px}
+.service-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--paper);color:var(--accent);font-size:19px}
+.extra-card p,.purchase-card p,.purchase-card li{color:var(--muted);font-size:13px;line-height:1.65}
+.service-extras{margin-bottom:20px;padding:16px 20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--soft)}
+.section .service-extras h2{font-size:16px;letter-spacing:-.025em}
+.service-extras ul{margin:10px 0 0;padding-left:20px}
+.service-extras li,.service-extras p{color:var(--muted);font-size:13px;line-height:1.6}
+.service-extras li+li,.service-extras p{margin-top:5px}
+.service-extras strong{color:var(--ink)}
+.service-list{overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper)}
+.service-item{display:flex;justify-content:space-between;gap:28px;padding:22px 25px}
+.service-item+.service-item{border-top:1px solid var(--line)}
+.service-item h3,.extra-card h3,.purchase-card h3{font-size:16px;letter-spacing:-.025em}
+.service-item p{max-width:730px;margin-top:6px;color:var(--muted);font-size:13px;line-height:1.6}
+.service-item>strong{flex-shrink:0;text-align:right;font-size:16px}
+.service-item small,.purchase-card small{display:block;color:var(--muted);font-size:11px;font-weight:500}
+.service-note{margin-top:17px;color:var(--muted);font-size:12px;line-height:1.7}
+.service-note a{color:var(--accent);font-weight:600}
+.extras-grid,.purchase-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.extra-card .service-icon{background:var(--soft);margin-bottom:20px}
+.extra-card strong{display:block;margin:8px 0;font-size:24px;letter-spacing:-.04em}
+.purchase-card p{margin-top:12px}.purchase-card ul{padding-left:20px;margin:15px 0}.purchase-card li+li{margin-top:7px}
+.purchase-card-accent{background:var(--soft)}.purchase-card-accent .eyebrow{margin:0 0 12px;color:var(--accent)}.purchase-card-accent strong{display:block;margin-top:22px;font-size:25px;letter-spacing:-.04em}
+@media(max-width:650px){#servicios{padding-top:32px}.extra-card,.purchase-card{padding:22px}.extras-grid,.purchase-grid{grid-template-columns:1fr}.service-item{padding:19px;gap:12px;flex-direction:column}.service-item>strong{text-align:left}.service-item small{display:inline}.service-nav .btn{padding:9px 11px;font-size:12px}}
+
+@media(max-width:650px){.service-nav{display:none}.nav:has(.service-nav) .theme-control{margin-left:auto}}

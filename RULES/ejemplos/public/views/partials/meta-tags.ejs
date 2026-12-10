@@ -1,0 +1,15 @@
+<%#
+    Metadatos Open Graph para la vista previa al compartir la página.
+    Pasale { titulo, descripcion, urlCanonica, imagenSocial } desde el <head> de la vista.
+    Usá URLs absolutas para urlCanonica e imagenSocial.
+%>
+<%
+    const titulo = locals.titulo ?? "Mi sistema";
+    const descripcion = locals.descripcion ?? "";
+    const urlCanonica = locals.urlCanonica ?? "";
+    const imagenSocial = locals.imagenSocial ?? "";
+%>
+<meta property="og:title" content="<%= titulo %>">
+<meta property="og:description" content="<%= descripcion %>">
+<meta property="og:url" content="<%= urlCanonica %>">
+<meta property="og:image" content="<%= imagenSocial %>">

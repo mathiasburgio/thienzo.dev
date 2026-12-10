@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="title">
+<title id="title">Imagen ilustrativa de ejemplo</title>
+<rect width="960" height="600" fill="#e8efff"/>
+<rect x="175" y="108" width="610" height="384" rx="24" fill="#fff" stroke="#bdd0f2" stroke-width="4"/>
+<rect x="175" y="108" width="610" height="58" rx="24" fill="#d7e3fb"/>
+<circle cx="214" cy="137" r="8" fill="#7898d7"/><circle cx="242" cy="137" r="8" fill="#7898d7"/><circle cx="270" cy="137" r="8" fill="#7898d7"/>
+<rect x="230" y="217" width="200" height="150" rx="14" fill="#edf2ff"/>
+<path d="M267 335l54-62 33 34 25-24 25 52z" fill="#9bb7e9"/>
+<rect x="465" y="225" width="250" height="18" rx="9" fill="#7698d8"/><rect x="465" y="265" width="205" height="12" rx="6" fill="#c3d3ef"/><rect x="465" y="294" width="225" height="12" rx="6" fill="#c3d3ef"/>
+<text x="480" y="445" text-anchor="middle" fill="#526d9e" font-family="Arial,sans-serif" font-size="23">IMAGEN DE EJEMPLO</text>
+</svg>

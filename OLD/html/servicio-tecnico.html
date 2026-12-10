@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f9fb">
+    <meta name="description" content="Servicio técnico informático, horarios, tarifas y asesoramiento para la compra de computadoras.">
+    <title>Servicio técnico — Thienzo</title>
+    <link rel="icon" type="image/svg+xml" href="/resources/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <script src="/js/tema.js"></script>
+    <link rel="stylesheet" href="/css/index.css">
+    <link rel="stylesheet" href="/css/servicio-tecnico.css">
+</head>
+<body>
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <header class="header">
+        <div class="wrap nav">
+            <a class="brand" href="/" aria-label="Thienzo.dev, inicio">thienzo<span>.</span>dev</a>
+            <nav class="service-nav" aria-label="Navegación principal">
+                <a href="/">Software</a>
+                <a href="/hardware">Hardware</a>
+                <a href="/servicio-tecnico" aria-current="page">Servicio técnico</a>
+                <a class="btn btn-dark btn-small" href="/#contacto">Contacto <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+            </nav>
+            <div class="theme-control">
+                <input class="theme-toggle" type="checkbox" id="dark-mode" aria-label="Modo oscuro">
+                <label class="theme-switch" for="dark-mode" title="Cambiar entre modo claro y oscuro"><i class="fa-solid fa-sun" aria-hidden="true"></i><i class="fa-solid fa-moon" aria-hidden="true"></i></label>
+            </div>
+            <details class="mobile-nav">
+                <summary>Menú <i class="fa-solid fa-bars" aria-hidden="true"></i></summary>
+                <nav class="menu" aria-label="Navegación móvil">
+                    <a href="/">Software</a>
+                    <a href="/hardware">Hardware</a>
+                    <a href="/servicio-tecnico" aria-current="page">Servicio técnico</a>
+                    <a href="/#contacto">Contacto</a>
+                </nav>
+            </details>
+        </div>
+    </header>
+
+    <main id="main" class="wrap">
+        <section class="service-hero" aria-labelledby="service-title">
+            <div>
+                <p class="eyebrow">Servicio técnico / Thienzo</p>
+                <h1 id="service-title">Tu tecnología, <span>en buenas manos.</span></h1>
+                <p class="service-intro">Diagnóstico, mantenimiento y asistencia para que tus equipos vuelvan a funcionar. Conocé los servicios y coordinemos la atención.</p>
+                <div class="hero-actions">
+                    <a class="btn btn-dark" href="#servicios">Ver servicios <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
+                    <a class="btn btn-light" href="/#contacto">Consultar atención</a>
+                </div>
+            </div>
+            <aside class="hours-card" aria-label="Horarios de atención">
+                <span class="service-icon"><i class="fa-regular fa-clock" aria-hidden="true"></i></span>
+                <p class="eyebrow">Horario de atención</p>
+                <strong>9:00 a 13:00<br>15:00 a 17:00</strong>
+                <p>La atención inmediata y a domicilio tienen un costo adicional y se coordinan según disponibilidad.</p>
+            </aside>
+        </section>
+
+        <section id="servicios" class="section" aria-labelledby="services-title">
+            <div class="section-head"><div>
+                <p class="eyebrow">01 / Servicios</p>
+                <h2 id="services-title">¿En qué puedo ayudarte?</h2>
+                <p>Valores expresados en pesos argentinos. Las licencias comerciales no están incluidas.</p>
+            </div></div>
+            <div class="service-list">
+                <article class="service-item"><div><h3>Diagnóstico de PC o notebook</h3><p>Revisión del equipo para identificar el problema y recomendar una solución. El diagnóstico tiene costo aunque no se realice la reparación.</p></div><strong>$20.000</strong></article>
+                <article class="service-item"><div><h3>Formateo e instalación de programas básicos</h3><p>Instalación de Windows, Word, Excel y navegador de internet. Incluye conservación de información si el disco es accesible.</p></div><strong>$80.000</strong></article>
+                <article class="service-item"><div><h3>Búsqueda y análisis de virus</h3><p>Revisión del equipo y limpieza de software malicioso.</p></div><strong>$100.000</strong></article>
+                <article class="service-item"><div><h3>Instalación de impresora</h3><p>Instalación y configuración en una computadora.</p></div><strong>$30.000 <small>por impresora</small></strong></article>
+                <article class="service-item"><div><h3>Instalación de programas</h3><p>Programas adicionales (Photoshop, AutoCAD, entre otros).</p></div><strong>$30.000 <small>por programa</small></strong></article>
+                <article class="service-item"><div><h3>Validación de Office</h3><p>Revisión y activación de Office con una licencia válida proporcionada por el cliente.</p></div><strong>Consultar</strong></article>
+                <article class="service-item"><div><h3>Recuperación de datos</h3><p>Intento de recuperación de archivos eliminados o inaccesibles. El resultado depende del estado del dispositivo.</p></div><strong>$100.000</strong></article>
+            </div>
+            <p class="service-note">La asistencia remota y las revisiones también forman parte del servicio y tienen costo. <a href="/reparaciones.html">Ver todas las tarifas de reparaciones <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></p>
+        </section>
+
+        <section class="section" aria-labelledby="extras-title">
+            <div class="section-head"><div><p class="eyebrow">02 / Modalidad</p><h2 id="extras-title">Adicionales de atención</h2><p>Estos importes se suman al valor del servicio solicitado.</p></div></div>
+            <div class="extras-grid">
+                <article class="extra-card"><span class="service-icon"><i class="fa-solid fa-bolt" aria-hidden="true"></i></span><h3>Atención inmediata</h3><strong>+$50.000</strong><p>Para solicitudes prioritarias, sujeto a disponibilidad.</p></article>
+                <article class="extra-card"><span class="service-icon"><i class="fa-solid fa-house-laptop" aria-hidden="true"></i></span><h3>Servicio a domicilio</h3><strong>+$50.000</strong><p>Visita presencial dentro del casco urbano, coordinada previamente. Fuera del casco urbano, la visita tiene un adicional de $100.000 en lugar de $50.000.</p></article>
+            </div>
+            <p class="service-note">La atención fuera del horario habitual se coordina y cotiza por separado.</p>
+        </section>
+
+        <section id="compra" class="section" aria-labelledby="purchase-title">
+            <div class="section-head"><div><p class="eyebrow">03 / Compra de equipos</p><h2 id="purchase-title">¿Buscás una computadora?</h2><p>También comercializo equipos y componentes.</p></div><a class="btn btn-light" href="/hardware">Ver catálogo <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
+            <div class="purchase-grid">
+                <article class="purchase-card"><h3>Una referencia para empezar</h3><p>Como orientación general, se recomienda buscar estas características o superiores:</p><ul><li>Procesador Intel Core i3 de 10.ª generación en adelante o AMD Ryzen 3 en adelante.</li><li>8 GB de memoria RAM o más.</li><li>Disco sólido (SSD) de 240 GB o más.</li></ul><p>Las necesidades pueden variar según el uso y los programas que necesites.</p></article>
+                <article class="purchase-card purchase-card-accent"><p class="eyebrow">Asesoramiento personalizado</p><h3>¿Querés que revise opciones de otras tiendas?</h3><p>La búsqueda, comparación o evaluación de publicaciones de otros medios es un servicio profesional con costo.</p><strong>$100.000 <small>por consulta</small></strong></article>
+            </div>
+        </section>
+        <section class="section spacer-bottom" aria-labelledby="contact-title"><div class="contact"><div><p class="eyebrow">Contacto</p><h2 id="contact-title">Coordinemos tu consulta</h2><p>Contame qué necesita tu equipo y coordinemos el servicio.</p></div><a class="btn" href="/#contacto">Ir a contacto <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div></section>
+    </main>
+    <footer class="footer"><div class="wrap foot-row"><div class="foot-brand"><a class="brand" href="/">thienzo<span>.</span>dev</a><p>Mathias Burgio · Roque Pérez, Argentina</p></div><nav class="footlinks" aria-label="Enlaces del pie"><a href="/">Software</a><a href="/hardware">Hardware</a><a href="/servicio-tecnico">Servicio técnico</a><a href="/#contacto">Contacto</a></nav></div></footer>
+</body>
+</html>

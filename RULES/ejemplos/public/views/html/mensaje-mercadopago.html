@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Resultado del pago | Mi comercio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+    <link href="/css/paginas-sistema.css" rel="stylesheet">
+</head>
+<body>
+    <div class="pagina">
+        <header class="cabecera">
+            <!-- Reemplazá el ícono y el nombre con la marca de tu comercio. -->
+            <a class="marca" href="/" aria-label="Mi comercio, ir al inicio">
+                <span class="marca-icono"><i class="fa-solid fa-leaf" aria-hidden="true"></i></span>
+                <span><span class="marca-nombre d-block">mi comercio</span><span class="marca-subtitulo d-block">TU ESPACIO ONLINE</span></span>
+            </a>
+            <span class="cabecera-detalle">Estamos para ayudarte <i class="fa-regular fa-heart ms-1" aria-hidden="true"></i></span>
+        </header>
+
+        <main class="contenido">
+            <section class="ilustracion" aria-label="Información de pago">
+                <span class="etiqueta">MERCADO PAGO</span>
+                <div class="figura" aria-hidden="true"><div class="figura-centro"><i class="fa-regular fa-credit-card"></i></div></div>
+                <div>
+                    <h2 class="ilustracion-titulo">Cada paso, más cerca.</h2>
+                    <p class="ilustracion-texto">Estamos con vos durante todo el proceso de pago.</p>
+                </div>
+            </section>
+            <section class="tarjeta" aria-live="polite">
+                <span class="codigo">Resultado del pago</span>
+                <h1 id="titulo">Revisá tu pago.</h1>
+                <p class="descripcion" id="mensaje">No pudimos determinar el resultado. Consultá el estado de tu pago o contactate con nuestro equipo.</p>
+                <div class="acciones">
+                    <a class="accion accion-principal" href="/"><i class="fa-solid fa-house" aria-hidden="true"></i> Volver al inicio</a>
+                    <!-- Reemplazá la ruta por la del panel del proyecto. -->
+                    <a class="accion accion-secundaria" href="/"><i class="fa-solid fa-border-all" aria-hidden="true"></i> Volver al panel</a>
+                    <form action="/logout" method="post"><button class="accion accion-salir" type="submit"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Cerrar sesión</button></form>
+                </div>
+                <p class="nota"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>La confirmación se procesa de forma independiente a esta página.</span></p>
+            </section>
+        </main>
+        <footer class="pie"><span>© Mi comercio</span><span>Un espacio hecho para vos.</span></footer>
+    </div>
+    <script>
+        const mensajes = {
+            exito: { titulo: "¡Ya estás de vuelta!", texto: "Volviste de Mercado Pago. Estamos esperando la confirmación de tu pago." },
+            fallo: { titulo: "El pago no se completó.", texto: "No pudimos completar el pago. Podés volver al inicio y probar nuevamente." },
+            pendiente: { titulo: "Un paso a la vez.", texto: "Tu pago está pendiente de confirmación. Podés volver al inicio mientras se procesa." },
+        };
+        const estado = new URLSearchParams(window.location.search).get("estado");
+        if (Object.hasOwn(mensajes, estado)) {
+            document.getElementById("titulo").textContent = mensajes[estado].titulo;
+            document.getElementById("mensaje").textContent = mensajes[estado].texto;
+        }
+    </script>
+</body>
+</html>
