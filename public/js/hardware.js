@@ -58,7 +58,7 @@ function crearTarjeta(producto){
     const contenido = document.createElement("div");
     contenido.className = "catalog-card-body";
     const nombre = document.createElement("h3");
-    nombre.textContent = producto.name;
+    nombre.innerHTML = producto.name;
     contenido.appendChild(nombre);
     if(producto.description){
         const descripcion = document.createElement("div");

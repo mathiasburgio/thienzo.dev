@@ -64,7 +64,7 @@ function crearTarjeta(item, tipo){
     const etiqueta = tipo === "publicacion" ? [item.source, item.format].filter(Boolean).join(" · ") : item.category;
     if(etiqueta) contenido.append($("<span>").addClass("tag").html(etiqueta));
     contenido.append(
-        $("<h3>").text(item.name),
+        $("<h3>").html(item.name),
         $("<div>").addClass("showcase-description").html(item.description || "")
     );
     if(item.status) contenido.append($("<span>").addClass("showcase-status").html(item.status));
@@ -90,7 +90,7 @@ function mostrarDetalle(item, tipo){
             modal.element.find(".modal-footer").toggleClass("detail-modal-footer", Boolean(url));
             const boton = modal.element.find(".modal-footer [name='detail-link']");
             if(boton.length){
-                boton.text(textoEnlace).on("click", () => {
+                boton.html(textoEnlace).on("click", () => {
                     if(url.origin === window.location.origin){
                         window.location.assign(url.href);
                     }else{
@@ -98,7 +98,7 @@ function mostrarDetalle(item, tipo){
                     }
                 });
             }
-            modal.element.find(".modal-title").text(item.name);
+            modal.element.find(".modal-title").html(item.name);
             const cuerpo = modal.element.find(".modal-body");
             const etiqueta = item.category || (tipo === "publicacion" ? [item.source, item.format].filter(Boolean).join(" · ") : "");
             if(etiqueta) cuerpo.append($("<p>").addClass("eyebrow").html(etiqueta));

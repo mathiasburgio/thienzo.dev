@@ -7,7 +7,7 @@ function crearServicio(servicio){
 
     const contenido = document.createElement("div");
     const titulo = document.createElement("h3");
-    titulo.textContent = servicio.name;
+    titulo.innerHTML = servicio.name;
     contenido.append(titulo);
 
     if(typeof servicio.description === "string" && servicio.description.trim()){
@@ -28,7 +28,7 @@ function crearServicio(servicio){
         : "Consultar";
     if(typeof servicio.priceUnit === "string" && servicio.priceUnit.trim()){
         const unidad = document.createElement("small");
-        unidad.textContent = servicio.priceUnit.trim();
+        unidad.innerHTML = servicio.priceUnit.trim();
         precio.append(unidad);
     }
 
