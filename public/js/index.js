@@ -106,7 +106,15 @@ function mostrarDetalle(item, tipo){
 
             const medios = Array.isArray(item.media) ? item.media.filter(medio => medio && ["image", "video"].includes(medio.type) && obtenerUrlSegura(medio.src)) : [];
             if(obtenerUrlSegura(item.image)) medios.unshift({ type: "image", src: item.image, alt: item.imageAlt || item.name });
-            medios.forEach(medio => {
+            const usarCarrusel = medios.length > 1;
+            const idCarrusel = "detail-carousel";
+            const carrusel = usarCarrusel
+                ? $("<div>").attr({ id: idCarrusel, role: "region", "aria-label": "Galería multimedia" }).addClass("carousel slide detail-carousel")
+                : null;
+            const diapositivas = usarCarrusel ? $("<div>").addClass("carousel-inner") : null;
+            if(carrusel) carrusel.append(diapositivas);
+
+            medios.forEach((medio, indice) => {
                 const url = obtenerUrlSegura(medio.src);
                 const figura = $("<figure>").addClass("detail-media");
                 let contenido;
@@ -125,10 +133,26 @@ function mostrarDetalle(item, tipo){
                         ? $("<iframe>").attr({ src: insercion, title: medio.alt || "Video de " + item.name, loading: "lazy", allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share", allowfullscreen: "", referrerpolicy: "strict-origin-when-cross-origin" })
                         : $("<video>").attr({ src: url.href, controls: "", preload: "metadata", "aria-label": medio.alt || "Video de " + item.name });
                 }
-                figura.append(contenido);
+                if(usarCarrusel){
+                    figura.append($("<div>").addClass("detail-carousel-frame").append(contenido));
+                    diapositivas.append($("<div>").addClass("carousel-item").toggleClass("active", indice === 0).append(figura));
+                }else{
+                    figura.append(contenido);
+                    cuerpo.append(figura);
+                }
                 if(medio.caption) figura.append($("<figcaption>").html(medio.caption));
-                cuerpo.append(figura);
             });
+
+            if(carrusel){
+                const anterior = $("<button>").attr({ type: "button", "data-bs-target": "#" + idCarrusel, "data-bs-slide": "prev", "aria-label": "Anterior" })
+                    .addClass("carousel-control-prev")
+                    .append($("<span>").addClass("carousel-control-prev-icon").attr("aria-hidden", "true"), $("<span>").addClass("visually-hidden").text("Anterior"));
+                const siguiente = $("<button>").attr({ type: "button", "data-bs-target": "#" + idCarrusel, "data-bs-slide": "next", "aria-label": "Siguiente" })
+                    .addClass("carousel-control-next")
+                    .append($("<span>").addClass("carousel-control-next-icon").attr("aria-hidden", "true"), $("<span>").addClass("visually-hidden").text("Siguiente"));
+                carrusel.append(anterior, siguiente);
+                cuerpo.append(carrusel);
+            }
 
         },
         onHidden: () => {

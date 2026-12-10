@@ -58,6 +58,8 @@ Los elementos con una URL pueden personalizar el texto del enlace final mediante
 
 Los enlaces de detalle del Inicio, incluidos productos, proyectos, laboratorio y publicaciones, se abren en una pestaña nueva para mantener abierta la página principal.
 
+En los modales de Inicio, los contenidos con más de un elemento multimedia se muestran en un carrusel Bootstrap con controles manuales; si hay un solo elemento, se conserva la presentación individual.
+
 En La ranita saltarina, el modal inicial avisa que los comandos por micrófono se probaron en Google Chrome y Microsoft Edge, que pueden no estar disponibles en otros navegadores y que también se puede jugar con botones o teclado. Los controles permanecen visibles.
 
 ## Estrategia de pruebas
