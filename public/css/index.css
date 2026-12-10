@@ -238,6 +238,7 @@ a.showcase-card{transition:border-color .16s,box-shadow .16s}a.showcase-card:hov
 #modal .modal-body{padding:20px 28px 28px}
 #modal .modal-body:has(.contact-options){padding-top:28px}
 #modal .modal-footer{border-color:var(--line)}#modal .detail-modal-footer{justify-content:flex-end}
+#modal .btn-whatsapp{background:#25d366;border-color:#25d366;color:#fff}#modal .btn-whatsapp:hover{background:#20bd5a;border-color:#20bd5a;color:#fff}
 #modal .btn-close{opacity:1}
 :root[data-theme="dark"] #modal .btn-close{filter:invert(1)}
 @media(max-width:650px){#modal .modal-header{padding:20px 20px 14px}#modal .modal-body{padding:16px 20px 22px}#modal .modal-body:has(.contact-options){padding-top:22px}}

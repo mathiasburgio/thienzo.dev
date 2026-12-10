@@ -1,4 +1,5 @@
 const CLAVE_TEMA = "thienzo-theme";
+const DOMINIO_PUBLICO = "https://thienzo.dev";
 const SECCIONES = [
     { id: "home-products", archivo: "inicio-productos.json", tipo: "producto" },
     { id: "home-projects", archivo: "inicio-proyectos.json", tipo: "proyecto" },
@@ -25,6 +26,37 @@ function obtenerUrlSegura(valor){
     }
 }
 
+function obtenerTextoPlano(valor){
+    const elemento = document.createElement("div");
+    elemento.innerHTML = typeof valor === "string" ? valor : "";
+    return elemento.textContent.trim();
+}
+
+function generarSlug(valor){
+    return obtenerTextoPlano(valor)
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+}
+
+function abrirDetalleCompartido(tipo, elementos){
+    const parametros = new URLSearchParams(window.location.search);
+    if(parametros.get("share") !== tipo) return;
+
+    const slug = parametros.get("item");
+    const elemento = elementos.find(item => generarSlug(item.name) === slug);
+    if(elemento) mostrarDetalle(elemento, tipo);
+}
+
+function crearUrlCompartida(tipo, item){
+    const url = new URL("/", DOMINIO_PUBLICO);
+    url.searchParams.set("share", tipo);
+    url.searchParams.set("item", generarSlug(item.name));
+    return url.href;
+}
+
 async function cargarSeccion(id, archivo, tipo){
     const contenedor = document.getElementById(id);
     try{
@@ -39,6 +71,7 @@ async function cargarSeccion(id, archivo, tipo){
             $(contenedor).append($("<p>").addClass("content-status").text("Próximamente habrá contenido en esta sección."));
         }
         elementos.forEach(item => contenedor.appendChild(crearTarjeta(item, tipo)));
+        abrirDetalleCompartido(tipo, elementos);
     }catch(error){
         contenedor.replaceChildren();
         $(contenedor).append($("<p>").addClass("content-status").text("No se pudo cargar esta sección. Intentá nuevamente más tarde."));
@@ -80,21 +113,39 @@ function mostrarDetalle(item, tipo){
     const url = obtenerUrlSegura(item.url);
     const textoPredeterminado = tipo === "publicacion" ? "Ver publicación" : "Visitar sitio";
     const textoEnlace = typeof item.linkText === "string" && item.linkText.trim() ? item.linkText.trim() : textoPredeterminado;
+    const botones = [];
+    if(url) botones.push({ color: "dark", text: "Abrir enlace", name: "detail-link" });
+    if(["producto", "proyecto", "laboratorio"].includes(tipo)){
+        botones.push({ color: "whatsapp", text: '<i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Compartir', name: "share-whatsapp" });
+    }
 
     modal.show({
         title: "Detalle",
         body: $("#modal-detalle").html(),
         size: "lg",
-        buttons: url ? [{ color: "dark", text: "Abrir enlace", name: "detail-link" }] : null,
+        buttons: botones.length ? botones : null,
         onShow: () => {
-            modal.element.find(".modal-footer").toggleClass("detail-modal-footer", Boolean(url));
-            const boton = modal.element.find(".modal-footer [name='detail-link']");
-            if(boton.length){
+            const footer = modal.element.find(".modal-footer");
+            footer.toggleClass("detail-modal-footer", Boolean(botones.length));
+            if(!botones.length) footer.empty();
+            const boton = footer.find("[name='detail-link']");
+            if(url && boton.length){
                 const enlace = $("<a>")
                     .attr({ href: url.href, target: "_blank", rel: "noopener noreferrer", name: "detail-link" })
                     .addClass("btn btn-dark ms-2")
                     .html(textoEnlace);
                 boton.replaceWith(enlace);
+            }
+            const botonCompartir = footer.find("[name='share-whatsapp']");
+            if(botonCompartir.length){
+                const urlCompartida = crearUrlCompartida(tipo, item);
+                const whatsapp = new URL("https://wa.me/");
+                whatsapp.searchParams.set("text", `Mirá ${obtenerTextoPlano(item.name)} en Thienzo.dev: ${urlCompartida}`);
+                const enlaceCompartir = $("<a>")
+                    .attr({ href: whatsapp.href, target: "_blank", rel: "noopener noreferrer", name: "share-whatsapp", "aria-label": `Compartir ${obtenerTextoPlano(item.name)} por WhatsApp` })
+                    .addClass("btn btn-whatsapp ms-2")
+                    .html('<i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Compartir');
+                botonCompartir.replaceWith(enlaceCompartir);
             }
             modal.element.find(".modal-title").html(item.name);
             const cuerpo = modal.element.find(".modal-body");
