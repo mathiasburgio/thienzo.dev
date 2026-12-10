@@ -42,6 +42,8 @@ La página `/archivos` permite descargar y reemplazar los seis JSON de la portad
 
 Los elementos de esos JSON pueden tener una propiedad booleana `hide`: `true` evita que se muestren en la portada y el catálogo; `false` o la ausencia de la propiedad permiten mostrarlos. La interfaz y la validación de subida usan `hide` sin compatibilidad con la propiedad anterior.
 
+El panel `/archivos` también permite administrar imágenes públicas: subir archivos JPEG, PNG y WebP, renombrarlos, eliminarlos y copiar su URL. La página comprime las imágenes en el navegador con browser-image-compression 2.0.2, limita el lado mayor a 1024 px y el peso final a 1 MB; la API vuelve a limitar el archivo a 1 MB y verifica extensión, MIME y firma binaria. La contraseña global del panel se envía en el encabezado `X-Archivos-Password` y aplica tanto a los JSON como a las imágenes. Las imágenes se guardan en `uploads/images/`, directorio que se crea al primer envío, y se sirven desde `/uploads/images/`. Cada acción de imagen tiene un límite de 20 solicitudes por IP cada 15 minutos; se cuentan éxitos y fallos.
+
 Los campos de contenido administrados en JSON (descripciones, detalles, categorías, estados, captions y aclaraciones) se interpretan como HTML. El nombre, el texto alternativo de imágenes, los precios y las URLs conservan su tratamiento como texto, dato numérico o dirección validada. En Inicio, las descripciones de las tarjetas se limitan a tres líneas y el modal muestra el contenido completo.
 
 ## Estrategia de pruebas

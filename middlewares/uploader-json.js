@@ -9,9 +9,9 @@ const CARGAR_JSON = multer({
     limits: {
         fileSize: TAMANO_MAXIMO,
         files: 1,
-        fields: 2,
+        fields: 1,
         fieldSize: 256,
-        parts: 3,
+        parts: 2,
     },
     fileFilter: (req, archivo, callback) => {
         const extension = path.extname(archivo.originalname).toLowerCase();

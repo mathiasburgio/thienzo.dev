@@ -41,6 +41,7 @@ app.use('/resources', express.static(path.join(__dirname, 'public/resources')));
 app.use('/js', express.static(path.join(__dirname, 'public/js')));
 app.use('/html', express.static(path.join(__dirname, 'public/views/html')));
 app.use('/uploads/data', express.static(path.join(__dirname, 'uploads/data')));
+app.use('/uploads/images', express.static(path.join(__dirname, 'uploads/images')));
 
 //ping
 app.get("/ping", (req, res) => {

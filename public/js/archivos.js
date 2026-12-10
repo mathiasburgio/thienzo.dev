@@ -5,6 +5,14 @@ const INPUT_PASSWORD = document.getElementById("password");
 const ESTADO = document.getElementById("files-status");
 const ENLACE_PLANTILLA = document.getElementById("template-download");
 const BOTONES = FORMULARIO.querySelectorAll("button[type='submit']");
+const FORMULARIO_IMAGEN = document.getElementById("image-form");
+const INPUT_NOMBRE_IMAGEN = document.getElementById("image-name");
+const INPUT_ARCHIVO_IMAGEN = document.getElementById("image-file");
+const BOTON_SUBIR_IMAGEN = document.getElementById("image-upload");
+const BOTON_ACTUALIZAR_IMAGENES = document.getElementById("image-refresh");
+const ESTADO_IMAGEN = document.getElementById("image-status");
+const LISTA_IMAGENES = document.getElementById("image-list");
+const ESTADO_LISTA_IMAGENES = document.getElementById("image-list-status");
 const PLANTILLAS = new Set([
     "inicio-productos.json",
     "inicio-proyectos.json",
@@ -12,6 +20,50 @@ const PLANTILLAS = new Set([
     "inicio-publicaciones.json",
 ]);
 const TAMANO_MAXIMO = 1024 * 1024;
+const URL_IMAGENES = "/archivos/imagenes";
+const EXTENSIONES_IMAGEN = new Map([
+    ["image/jpeg", "jpg"],
+    ["image/png", "png"],
+    ["image/webp", "webp"],
+]);
+
+function actualizarEstado(elemento, mensaje, tipo){
+    elemento.className = "files-status";
+    elemento.textContent = mensaje;
+    if(tipo) elemento.classList.add(tipo);
+}
+
+function encabezadosAdministracion(encabezados = {}){
+    const password = INPUT_PASSWORD.value;
+    if(!password.trim()) throw new Error("Ingresá la contraseña de administración.");
+    return { ...encabezados, "X-Archivos-Password": password };
+}
+
+async function leerRespuesta(respuesta){
+    const tipoContenido = respuesta.headers.get("content-type") || "";
+    const resultado = tipoContenido.includes("application/json") ?
+        await respuesta.json().catch(() => ({})) :
+        { error: await respuesta.text() };
+    if(!respuesta.ok) throw new Error(resultado.error || "No se pudo completar la operación.");
+    return resultado;
+}
+
+async function copiarTexto(texto){
+    try{
+        await navigator.clipboard.writeText(texto);
+    }catch(error){
+        const campo = document.createElement("textarea");
+        campo.value = texto;
+        campo.setAttribute("readonly", "");
+        campo.style.position = "fixed";
+        campo.style.opacity = "0";
+        document.body.append(campo);
+        campo.select();
+        const copiado = document.execCommand("copy");
+        campo.remove();
+        if(!copiado) throw error;
+    }
+}
 
 function actualizarPlantilla(){
     const disponible = PLANTILLAS.has(SELECTOR_NOMBRE.value);
@@ -36,11 +88,15 @@ async function gestionarArchivo(event){
     const accion = event.submitter?.value;
     if(accion !== "subir" && accion !== "descargar") return;
 
-    ESTADO.className = "files-status";
-    ESTADO.textContent = "";
+    actualizarEstado(ESTADO, "");
+    try{
+        encabezadosAdministracion();
+    }catch(error){
+        actualizarEstado(ESTADO, error.message, "error");
+        return;
+    }
     if(accion === "subir" && (!INPUT_ARCHIVO.files.length || INPUT_ARCHIVO.files[0].size > TAMANO_MAXIMO)){
-        ESTADO.classList.add("error");
-        ESTADO.textContent = "Seleccioná un archivo JSON de hasta 1 MB.";
+        actualizarEstado(ESTADO, "Seleccioná un archivo JSON de hasta 1 MB.", "error");
         return;
     }
 
@@ -50,29 +106,23 @@ async function gestionarArchivo(event){
         if(accion === "subir"){
             const datos = new FormData();
             datos.set("name", SELECTOR_NOMBRE.value);
-            datos.set("password", INPUT_PASSWORD.value);
             datos.set("archivo", INPUT_ARCHIVO.files[0]);
             respuesta = await fetch("/archivos/subir", {
                 method: "POST",
+                headers: encabezadosAdministracion(),
                 body: datos,
                 cache: "no-store",
             });
         }else{
             respuesta = await fetch("/archivos/descargar", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name: SELECTOR_NOMBRE.value, password: INPUT_PASSWORD.value }),
+                headers: encabezadosAdministracion({ "Content-Type": "application/json" }),
+                body: JSON.stringify({ name: SELECTOR_NOMBRE.value }),
                 cache: "no-store",
             });
         }
 
-        if(!respuesta.ok){
-            const tipoContenido = respuesta.headers.get("content-type") || "";
-            const resultado = tipoContenido.includes("application/json") ?
-                await respuesta.json().catch(() => ({})) :
-                { error: await respuesta.text() };
-            throw new Error(resultado.error || "No se pudo completar la operación.");
-        }
+        if(!respuesta.ok) await leerRespuesta(respuesta);
 
         if(accion === "descargar"){
             const url = URL.createObjectURL(await respuesta.blob());
@@ -83,22 +133,210 @@ async function gestionarArchivo(event){
             enlace.click();
             enlace.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
-            ESTADO.textContent = "La descarga comenzó.";
+            actualizarEstado(ESTADO, "La descarga comenzó.", "success");
         }else{
             const resultado = await respuesta.json();
-            ESTADO.textContent = resultado.message;
+            actualizarEstado(ESTADO, resultado.message, "success");
             INPUT_ARCHIVO.value = "";
         }
-        ESTADO.classList.add("success");
     }catch(error){
-        ESTADO.classList.add("error");
-        ESTADO.textContent = error.message || "No se pudo conectar con el servidor.";
+        actualizarEstado(ESTADO, error.message || "No se pudo conectar con el servidor.", "error");
     }finally{
         BOTONES.forEach(boton => boton.disabled = false);
+    }
+}
+
+function crearElemento(etiqueta, clase, texto){
+    const elemento = document.createElement(etiqueta);
+    if(clase) elemento.className = clase;
+    if(texto !== undefined) elemento.textContent = texto;
+    return elemento;
+}
+
+function crearTarjetaImagen(imagen){
+    const articulo = crearElemento("article", "image-item");
+    articulo.dataset.name = imagen.name;
+
+    const vista = document.createElement("img");
+    vista.src = imagen.url;
+    vista.alt = "Vista previa de " + imagen.name;
+    vista.loading = "lazy";
+    articulo.append(vista);
+
+    const contenido = crearElemento("div", "image-item-body");
+    contenido.append(crearElemento("p", "image-item-name", imagen.name));
+
+    const enlace = crearElemento("a", "image-item-url", new URL(imagen.url, location.origin).href);
+    enlace.href = imagen.url;
+    enlace.target = "_blank";
+    enlace.rel = "noopener noreferrer";
+    enlace.setAttribute("aria-label", "Abrir " + imagen.name + " en una pestaña nueva");
+    contenido.append(enlace);
+
+    const entrada = document.createElement("input");
+    entrada.type = "text";
+    entrada.maxLength = 80;
+    entrada.value = imagen.name.replace(/\.[^.]+$/, "");
+    entrada.setAttribute("aria-label", "Nuevo nombre para " + imagen.name);
+    entrada.dataset.imageRename = "";
+    contenido.append(entrada);
+
+    const acciones = crearElemento("div", "image-item-actions");
+    const renombrar = crearElemento("button", "", "Renombrar");
+    renombrar.type = "button";
+    renombrar.dataset.action = "renombrar";
+    acciones.append(renombrar);
+
+    const copiar = crearElemento("button", "", "Copiar URL");
+    copiar.type = "button";
+    copiar.dataset.action = "copiar";
+    acciones.append(copiar);
+
+    const eliminar = crearElemento("button", "image-delete", "Eliminar");
+    eliminar.type = "button";
+    eliminar.dataset.action = "eliminar";
+    acciones.append(eliminar);
+
+    contenido.append(acciones);
+    articulo.append(contenido);
+    return articulo;
+}
+
+async function cargarImagenes(){
+    actualizarEstado(ESTADO_LISTA_IMAGENES, "Cargando imágenes...");
+    BOTON_ACTUALIZAR_IMAGENES.disabled = true;
+    try{
+        const respuesta = await fetch(URL_IMAGENES, {
+            headers: encabezadosAdministracion(),
+            cache: "no-store",
+        });
+        const resultado = await leerRespuesta(respuesta);
+        LISTA_IMAGENES.replaceChildren();
+        if(!resultado.images.length){
+            LISTA_IMAGENES.append(crearElemento("p", "files-empty", "Todavía no hay imágenes cargadas."));
+        }else{
+            resultado.images.forEach(imagen => LISTA_IMAGENES.append(crearTarjetaImagen(imagen)));
+        }
+        actualizarEstado(ESTADO_LISTA_IMAGENES, "Lista actualizada.", "success");
+    }catch(error){
+        actualizarEstado(ESTADO_LISTA_IMAGENES, error.message || "No se pudieron cargar las imágenes.", "error");
+    }finally{
+        BOTON_ACTUALIZAR_IMAGENES.disabled = false;
+    }
+}
+
+async function subirImagen(event){
+    event.preventDefault();
+    actualizarEstado(ESTADO_IMAGEN, "");
+    if(!INPUT_ARCHIVO_IMAGEN.files.length){
+        actualizarEstado(ESTADO_IMAGEN, "Seleccioná una imagen.", "error");
+        return;
+    }
+
+    const archivoOriginal = INPUT_ARCHIVO_IMAGEN.files[0];
+    if(!EXTENSIONES_IMAGEN.has(archivoOriginal.type)){
+        actualizarEstado(ESTADO_IMAGEN, "Usá una imagen JPEG, PNG o WebP.", "error");
+        return;
+    }
+    let encabezados;
+    try{
+        encabezados = encabezadosAdministracion();
+    }catch(error){
+        actualizarEstado(ESTADO_IMAGEN, error.message, "error");
+        return;
+    }
+
+    BOTON_SUBIR_IMAGEN.disabled = true;
+    try{
+        if(typeof imageCompression !== "function") throw new Error("No se pudo cargar el compresor de imágenes.");
+        actualizarEstado(ESTADO_IMAGEN, "Comprimiendo imagen en este navegador...");
+        const comprimida = await imageCompression(archivoOriginal, {
+            maxSizeMB: 1,
+            maxWidthOrHeight: 1024,
+            useWebWorker: true,
+            libURL: new URL("/resources/cdns/browser-image-compression-2.0.2.min.js", location.origin).href,
+        });
+        if(comprimida.size > TAMANO_MAXIMO) throw new Error("La imagen no se pudo reducir a un máximo de 1 MB.");
+
+        const extension = EXTENSIONES_IMAGEN.get(comprimida.type || archivoOriginal.type);
+        if(!extension) throw new Error("El navegador generó un formato de imagen no admitido.");
+        const baseNombre = INPUT_NOMBRE_IMAGEN.value.trim() || archivoOriginal.name.replace(/\.[^.]+$/, "");
+        if(!baseNombre) throw new Error("Ingresá un nombre válido para la imagen.");
+        const archivo = new File([comprimida], `${baseNombre}.${extension}`, { type: comprimida.type || archivoOriginal.type });
+        const datos = new FormData();
+        datos.set("name", baseNombre);
+        datos.set("archivo", archivo);
+
+        actualizarEstado(ESTADO_IMAGEN, "Subiendo imagen...");
+        const respuesta = await fetch(URL_IMAGENES + "/subir", {
+            method: "POST",
+            headers: encabezados,
+            body: datos,
+            cache: "no-store",
+        });
+        const resultado = await leerRespuesta(respuesta);
+        actualizarEstado(ESTADO_IMAGEN, resultado.message, "success");
+        FORMULARIO_IMAGEN.reset();
+        await cargarImagenes();
+    }catch(error){
+        actualizarEstado(ESTADO_IMAGEN, error.message || "No se pudo subir la imagen.", "error");
+    }finally{
+        BOTON_SUBIR_IMAGEN.disabled = false;
+    }
+}
+
+async function gestionarImagen(event){
+    const boton = event.target.closest("button[data-action]");
+    if(!boton) return;
+    const tarjeta = boton.closest(".image-item");
+    const nombre = tarjeta.dataset.name;
+    const accion = boton.dataset.action;
+    if(accion === "eliminar" && !confirm(`¿Eliminar la imagen «${nombre}»? Dejará de estar disponible en las páginas que la usen.`)) return;
+    if(accion === "copiar"){
+        const url = new URL("/uploads/images/" + encodeURIComponent(nombre), location.origin).href;
+        try{
+            await copiarTexto(url);
+            actualizarEstado(ESTADO_LISTA_IMAGENES, "URL copiada al portapapeles.", "success");
+        }catch(error){
+            actualizarEstado(ESTADO_LISTA_IMAGENES, "No se pudo copiar la URL. Abrí el enlace y copialo desde la barra de direcciones.", "error");
+        }
+        return;
+    }
+
+    let cuerpo;
+    if(accion === "renombrar"){
+        const nuevoNombre = tarjeta.querySelector("[data-image-rename]").value.trim();
+        if(!nuevoNombre){
+            actualizarEstado(ESTADO_LISTA_IMAGENES, "Ingresá un nombre nuevo para la imagen.", "error");
+            return;
+        }
+        cuerpo = { name: nombre, newName: nuevoNombre };
+    }else{
+        cuerpo = { name: nombre };
+    }
+
+    boton.disabled = true;
+    try{
+        const respuesta = await fetch(URL_IMAGENES + "/" + accion, {
+            method: "POST",
+            headers: encabezadosAdministracion({ "Content-Type": "application/json" }),
+            body: JSON.stringify(cuerpo),
+            cache: "no-store",
+        });
+        const resultado = await leerRespuesta(respuesta);
+        actualizarEstado(ESTADO_LISTA_IMAGENES, resultado.message, "success");
+        await cargarImagenes();
+    }catch(error){
+        actualizarEstado(ESTADO_LISTA_IMAGENES, error.message || "No se pudo completar la acción.", "error");
+    }finally{
+        boton.disabled = false;
     }
 }
 
 SELECTOR_NOMBRE.addEventListener("change", actualizarPlantilla);
 INPUT_ARCHIVO.addEventListener("change", sincronizarSeleccionArchivo);
 FORMULARIO.addEventListener("submit", gestionarArchivo);
+FORMULARIO_IMAGEN.addEventListener("submit", subirImagen);
+BOTON_ACTUALIZAR_IMAGENES.addEventListener("click", cargarImagenes);
+LISTA_IMAGENES.addEventListener("click", gestionarImagen);
 actualizarPlantilla();

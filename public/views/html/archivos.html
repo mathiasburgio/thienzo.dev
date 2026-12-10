@@ -9,6 +9,7 @@
     <link rel="icon" type="image/svg+xml" href="/resources/media/favicon.svg">
     <link rel="stylesheet" href="/css/index.css">
     <link rel="stylesheet" href="/css/archivos.css">
+    <script src="/resources/cdns/browser-image-compression-2.0.2.min.js" defer></script>
     <script src="/js/archivos.js" defer></script>
 </head>
 <body>
@@ -16,43 +17,77 @@
     <main id="main" class="wrap files-page">
         <a class="brand" href="/" aria-label="Thienzo.dev, inicio">thienzo<span>.</span>dev</a>
         <p class="eyebrow">Administración</p>
-        <h1>Archivos de contenido</h1>
-        <p class="files-intro">Descargá el contenido actual para editarlo o reemplazalo con una nueva versión.</p>
+        <h1>Archivos</h1>
 
-        <form id="files-form" class="files-form" autocomplete="off">
-            <div class="files-field">
-                <label for="name">Contenido</label>
-                <select id="name" name="name" required>
-                    <option value="hardware.json">Catálogo de hardware</option>
-                    <option value="inicio-productos.json">Productos de la portada</option>
-                    <option value="inicio-proyectos.json">Proyectos de la portada</option>
-                    <option value="inicio-laboratorio.json">Laboratorio</option>
-                    <option value="inicio-publicaciones.json">Publicaciones</option>
-                    <option value="inicio-asistencia.json">Asistencia técnica</option>
-                </select>
-            </div>
+        <div class="files-password files-field">
+            <label for="password">Contraseña de administración</label>
+            <input id="password" type="password" autocomplete="current-password" required>
+        </div>
 
-            <div class="files-field">
-                <label for="password">Contraseña</label>
-                <input id="password" name="password" type="password" autocomplete="current-password" required>
-            </div>
+        <div class="files-grid">
+            <section class="files-card" aria-labelledby="json-title">
+                <p class="eyebrow">Contenido del sitio</p>
+                <h2 id="json-title">Administrar JSON</h2>
+                <p class="files-card-intro">Descargá una copia para editar o reemplazá el contenido seleccionado.</p>
 
-            <div class="files-field">
-                <label for="archivo">Archivo JSON para subir</label>
-                <input id="archivo" name="archivo" type="file" accept=".json,application/json">
-                <small>Máximo 1 MB. Al subirlo, reemplaza todo el contenido seleccionado.</small>
-            </div>
+                <form id="files-form" class="files-form" autocomplete="off">
+                    <div class="files-field">
+                        <label for="name">Contenido</label>
+                        <select id="name" name="name" required>
+                            <option value="hardware.json">Catálogo de hardware</option>
+                            <option value="inicio-productos.json">Productos de la portada</option>
+                            <option value="inicio-proyectos.json">Proyectos de la portada</option>
+                            <option value="inicio-laboratorio.json">Laboratorio</option>
+                            <option value="inicio-publicaciones.json">Publicaciones</option>
+                            <option value="inicio-asistencia.json">Asistencia técnica</option>
+                        </select>
+                    </div>
 
-            <div class="files-actions">
-                <a class="btn btn-light" id="template-download" href="/resources/templates/inicio-productos.json" download="inicio-productos.json">Descargar ejemplo</a>
-                <button class="btn btn-dark" type="submit" value="subir">Subir archivo</button>
-                <button class="btn btn-light" type="submit" value="descargar">Descargar contenido actual</button>
-            </div>
+                    <div class="files-field">
+                        <label for="archivo">Archivo JSON para subir</label>
+                        <input id="archivo" name="archivo" type="file" accept=".json,application/json">
+                        <small>Máximo 1 MB. Reemplaza todo el contenido seleccionado.</small>
+                    </div>
 
-            <p id="files-status" class="files-status" role="status" aria-live="polite"></p>
-        </form>
+                    <div class="files-actions">
+                        <a class="btn btn-light" id="template-download" href="/resources/templates/inicio-productos.json" download="inicio-productos.json">Descargar ejemplo</a>
+                        <button class="btn btn-dark" type="submit" value="subir">Subir JSON</button>
+                        <button class="btn btn-light" type="submit" value="descargar">Descargar contenido actual</button>
+                    </div>
 
-        <p class="files-help">Los contenidos son públicos. No incluyas contraseñas ni información privada. Descargá una copia antes de editar y subir un archivo.</p>
+                    <p id="files-status" class="files-status" role="status" aria-live="polite"></p>
+                </form>
+                <p class="files-help">El contenido es público. No incluyas contraseñas ni información privada.</p>
+            </section>
+
+            <section class="files-card" aria-labelledby="images-title">
+                <p class="eyebrow">Biblioteca pública</p>
+                <h2 id="images-title">Administrar imágenes</h2>
+                <p class="files-card-intro">Las imágenes se comprimen en este navegador y quedan disponibles en una URL pública. Al renombrarlas, cambia su URL.</p>
+
+                <form id="image-form" class="files-form" autocomplete="off">
+                    <div class="files-field">
+                        <label for="image-name">Nombre del archivo <span>(opcional)</span></label>
+                        <input id="image-name" name="name" type="text" maxlength="80" placeholder="Ej.: computadora-oficina">
+                    </div>
+                    <div class="files-field">
+                        <label for="image-file">Imagen para subir</label>
+                        <input id="image-file" name="archivo" type="file" accept="image/jpeg,image/png,image/webp" required>
+                        <small>JPEG, PNG o WebP. Lado mayor de hasta 1024 px y peso final máximo de 1 MB.</small>
+                    </div>
+                    <div class="files-actions">
+                        <button class="btn btn-dark" id="image-upload" type="submit">Comprimir y subir</button>
+                        <button class="btn btn-light" id="image-refresh" type="button">Actualizar imágenes</button>
+                    </div>
+                    <p id="image-status" class="files-status" role="status" aria-live="polite"></p>
+                </form>
+
+                <div id="image-list" class="image-list" aria-live="polite">
+                    <p class="files-empty">Ingresá la contraseña y actualizá la lista para ver las imágenes.</p>
+                </div>
+                <p id="image-list-status" class="files-status" role="status" aria-live="polite"></p>
+            </section>
+        </div>
     </main>
 </body>
 </html>
