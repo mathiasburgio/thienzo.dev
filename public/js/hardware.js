@@ -19,6 +19,7 @@ async function cargarCatalogo(){
         if(!Array.isArray(datos)) throw new Error("Formato de catálogo inválido");
 
         const productos = datos.filter(producto => producto && producto.hide !== true && typeof producto.name === "string" && producto.name.trim());
+        productos.sort((a, b) => obtenerPosicion(a) - obtenerPosicion(b));
         listado.replaceChildren();
         if(!productos.length){
             estado.textContent = "Pronto vas a encontrar productos disponibles en el catálogo.";
@@ -29,6 +30,10 @@ async function cargarCatalogo(){
     }catch(error){
         estado.textContent = "No pudimos cargar el catálogo en este momento. Por favor, intentá de nuevo más tarde.";
     }
+}
+
+function obtenerPosicion(producto){
+    return typeof producto.position === "number" && Number.isFinite(producto.position) ? producto.position : 100;
 }
 
 function crearTarjeta(producto){
@@ -45,12 +50,20 @@ function crearTarjeta(producto){
         try{
             const url = new URL(producto.image, window.location.href);
             if(["http:", "https:"].includes(url.protocol)){
+                const fondo = document.createElement("img");
+                fondo.className = "catalog-image-backdrop";
+                fondo.src = url.href;
+                fondo.alt = "";
+                fondo.setAttribute("aria-hidden", "true");
+                fondo.loading = "lazy";
+
                 const imagen = document.createElement("img");
+                imagen.className = "catalog-image-main";
                 imagen.src = url.href;
                 imagen.alt = producto.imageAlt || producto.name;
                 imagen.loading = "lazy";
                 imagen.addEventListener("error", () => portada.replaceChildren(icono));
-                portada.replaceChildren(imagen);
+                portada.replaceChildren(fondo, imagen);
             }
         }catch(error){}
     }

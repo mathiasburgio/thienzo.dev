@@ -65,6 +65,9 @@ module.exports.gestionar = async function(req, res) {
         if(!formatoValido){
             return res.status(400).json({ error: "El JSON debe ser un array de objetos con un campo name de texto y, si incluye hide, debe ser booleano." });
         }
+        if(nombre === "hardware.json" && datos.some(producto => Object.hasOwn(producto, "position") && (typeof producto.position !== "number" || !Number.isFinite(producto.position)))){
+            return res.status(400).json({ error: "La propiedad position de cada producto debe ser un número." });
+        }
 
         const temporal = path.join(DIRECTORIO_DATOS, `.upload-${crypto.randomUUID()}.tmp`);
         try{

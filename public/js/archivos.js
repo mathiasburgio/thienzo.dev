@@ -14,6 +14,7 @@ const ESTADO_IMAGEN = document.getElementById("image-status");
 const LISTA_IMAGENES = document.getElementById("image-list");
 const ESTADO_LISTA_IMAGENES = document.getElementById("image-list-status");
 const PLANTILLAS = new Set([
+    "hardware.json",
     "inicio-productos.json",
     "inicio-proyectos.json",
     "inicio-laboratorio.json",
