@@ -6,6 +6,8 @@ Página personal de un desarrollador de software. Debe transmitir profesionalism
 
 En catálogos y páginas de servicios, priorizar el contenido principal y evitar introducciones repetitivas; en los modales, mostrar primero la información o decisión relevante. La página principal puede dedicar más espacio a presentar la identidad personal.
 
+El tema inicial sigue la preferencia del dispositivo. Una elección manual en la página se guarda en `localStorage` y prevalece sobre esa preferencia; mientras no haya una elección manual, el tema sigue los cambios del sistema.
+
 Las páginas de error 403 y 404 usan la plantilla de `RULES`, adaptada a la identidad, navegación y tema visual del sitio.
 
 Se recuperaron de `OLD` el `index`, el catálogo de hardware y la página de servicio técnico. Servicio técnico es la única página del servicio; se descartó la página separada de reparaciones. El resto de las secciones y funcionalidades de la primera versión está pendiente de definir.
@@ -38,13 +40,19 @@ Por el momento no habrá cobros desde el sistema.
 
 ## Subidas y almacenamiento de archivos
 
-La página `/archivos` permite descargar y reemplazar los seis JSON de la portada y del catálogo. Las operaciones requieren la contraseña `ARCHIVOS_PASSWORD` y comparten `createLimit(8, 15)` por IP; cuentan tanto las solicitudes exitosas como las fallidas. La subida acepta archivos JSON de hasta 1 MB mediante Multer. El servidor valida el contenido y reemplaza el archivo de forma atómica en `uploads/data/`, que se publica en `/uploads/data/`; `uploads/` está excluido de Git. Los ejemplos descargables se guardan en `public/resources/templates/`.
+La página `/archivos` permite descargar y reemplazar los seis JSON que alimentan las secciones de Inicio, el catálogo de hardware y los trabajos del servicio técnico. Las operaciones requieren la contraseña `ARCHIVOS_PASSWORD` y comparten `createLimit(8, 15)` por IP; cuentan tanto las solicitudes exitosas como las fallidas. La subida acepta archivos JSON de hasta 1 MB mediante Multer. El servidor valida el contenido y reemplaza el archivo de forma atómica en `uploads/data/`, que se publica en `/uploads/data/`; `uploads/` está excluido de Git. Los ejemplos descargables se guardan en `public/resources/templates/`.
+
+`inicio-asistencia.json` alimenta exclusivamente el listado de trabajos y tarifas de `/servicio-tecnico`; no se carga en Inicio. Cada elemento admite `name`, `description`, `details` opcional, `price` numérico o `null` (que se muestra como «Consultar»), `priceUnit` opcional y `hide`. Los cambios se reflejan en la página de servicio técnico al volver a cargarla.
 
 Los elementos de esos JSON pueden tener una propiedad booleana `hide`: `true` evita que se muestren en la portada y el catálogo; `false` o la ausencia de la propiedad permiten mostrarlos. La interfaz y la validación de subida usan `hide` sin compatibilidad con la propiedad anterior.
 
 El panel `/archivos` también permite administrar imágenes públicas: subir archivos JPEG, PNG y WebP, renombrarlos, eliminarlos y copiar su URL. La página comprime las imágenes en el navegador con browser-image-compression 2.0.2, limita el lado mayor a 1024 px y el peso final a 1 MB; la API vuelve a limitar el archivo a 1 MB y verifica extensión, MIME y firma binaria. La contraseña global del panel se envía en el encabezado `X-Archivos-Password` y aplica tanto a los JSON como a las imágenes. Las imágenes se guardan en `uploads/images/`, directorio que se crea al primer envío, y se sirven desde `/uploads/images/`. Cada acción de imagen tiene un límite de 20 solicitudes por IP cada 15 minutos; se cuentan éxitos y fallos. Las imágenes de portada de las tarjetas de productos, proyectos, laboratorio, publicaciones y hardware usan una relación 16:9; para subirlas se recomienda prepararlas en 1024 × 576 px, dentro de los límites del compresor.
 
 Los campos de contenido administrados en JSON (descripciones, detalles, categorías, estados, captions y aclaraciones) se interpretan como HTML. El nombre, el texto alternativo de imágenes, los precios y las URLs conservan su tratamiento como texto, dato numérico o dirección validada. En Inicio, las descripciones de las tarjetas se limitan a tres líneas y el modal muestra el contenido completo.
+
+Los elementos con una URL pueden personalizar el texto del enlace final mediante la propiedad opcional `linkText` (por ejemplo, «Jugar ahora» para un videojuego). Si se omite o está vacía, se conserva el texto predeterminado de cada sección.
+
+En el juego La ranita saltarina, los controles por micrófono se mantienen visibles y se aclara que el reconocimiento de voz fue probado en Google Chrome y Microsoft Edge; su disponibilidad depende del navegador y los permisos. El juego también ofrece controles con botones y teclado.
 
 ## Estrategia de pruebas
 

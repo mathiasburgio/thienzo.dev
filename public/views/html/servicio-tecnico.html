@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f8f9fb">
+    <script src="/js/tema.js"></script>
     <meta name="description" content="Servicio técnico informático, horarios, tarifas y asesoramiento para la compra de computadoras.">
     <title>Servicio técnico — Thienzo</title>
     <link rel="icon" type="image/svg+xml" href="/resources/media/favicon.svg">
@@ -63,14 +64,8 @@
                 </ul>
                 <p>Horario de atención: de 9:00 a 13:00 y de 15:00 a 19:00. Fuera de ese horario, la atención tiene un costo extra y está sujeta a disponibilidad.</p>
             </aside>
-            <div class="service-list">
-                <article class="service-item"><div><h3>Diagnóstico de PC o notebook</h3><p>Revisión del equipo para identificar el problema y recomendar una solución. El diagnóstico tiene costo aunque no se realice la reparación.</p></div><strong>$20.000</strong></article>
-                <article class="service-item"><div><h3>Formateo e instalación de programas básicos</h3><p>Instalación de Windows, Word, Excel y navegador de internet. Incluye conservación de información si el disco es accesible.</p></div><strong>$80.000</strong></article>
-                <article class="service-item"><div><h3>Búsqueda y análisis de virus</h3><p>Revisión del equipo y limpieza de software malicioso.</p></div><strong>$100.000</strong></article>
-                <article class="service-item"><div><h3>Instalación de impresora</h3><p>Instalación y configuración en una computadora.</p></div><strong>$30.000 <small>por impresora</small></strong></article>
-                <article class="service-item"><div><h3>Instalación de programas</h3><p>Programas adicionales (Photoshop, AutoCAD, entre otros).</p></div><strong>$30.000 <small>por programa</small></strong></article>
-                <article class="service-item"><div><h3>Validación de Office</h3><p>Revisión y activación de Office con una licencia válida proporcionada por el cliente.</p></div><strong>Consultar</strong></article>
-                <article class="service-item"><div><h3>Recuperación de datos</h3><p>Intento de recuperación de archivos eliminados o inaccesibles. El resultado depende del estado del dispositivo.</p></div><strong>$100.000</strong></article>
+            <div class="service-list" id="service-list" aria-live="polite">
+                <p class="service-list-status" role="status">Cargando trabajos y tarifas…</p>
             </div>
             <p class="service-note">La asistencia remota y las revisiones también forman parte del servicio y tienen costo.</p>
         </section>

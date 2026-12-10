@@ -2,7 +2,7 @@ const CLAVE_TEMA = "thienzo-theme";
 const FORMATO_PRECIO = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
 
 function aplicarTema(tema){
-    const valor = tema === "dark" ? "dark" : "light";
+    const valor = tema === "dark" || (tema !== "light" && document.documentElement.dataset.theme === "dark") ? "dark" : "light";
     document.documentElement.dataset.theme = valor;
     const selector = document.getElementById("dark-mode");
     if(selector) selector.checked = valor === "dark";
@@ -83,7 +83,7 @@ function crearTarjeta(producto){
 try{
     aplicarTema(localStorage.getItem(CLAVE_TEMA));
 }catch(error){
-    aplicarTema("light");
+    aplicarTema(document.documentElement.dataset.theme);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -98,5 +98,5 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 window.addEventListener("storage", event => {
-    if(event.key === CLAVE_TEMA) aplicarTema(event.newValue);
+    if(event.key === CLAVE_TEMA) aplicarTema(event.newValue || document.documentElement.dataset.theme);
 });

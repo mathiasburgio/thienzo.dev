@@ -1,0 +1,1281 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Decile a la rana que salte o se agache para cruzar el charco.">
+<title>Rana Saltarina</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #213830;
+    --muted: #505f48;
+    --paper: #fcf7e5;
+    --cream: #fff1bc;
+    --lime: #d6ed83;
+    --pink: #ffc4ab;
+    font-family: system-ui, sans-serif;
+    color: var(--ink);
+    background: #f4efd9;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    min-width: 300px;
+    min-height: 100vh;
+    margin: 0;
+    background-image: radial-gradient(#d4d5b4 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  button { font: inherit; cursor: pointer; touch-action: manipulation; }
+  button:focus-visible { outline: 3px solid #21705e; outline-offset: 4px; }
+  button:active { translate: 0 2px; }
+  [hidden] { display: none !important; }
+
+  .shell { width: min(100% - 48px, 1040px); margin: auto; padding: 36px 0 24px; }
+  .masthead { display: flex; align-items: center; gap: 17px; margin-bottom: 24px; }
+  .emblem {
+    flex: 0 0 64px;
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    background: var(--lime);
+    border: 2px solid var(--ink);
+    border-radius: 19px;
+    box-shadow: 0 4px var(--ink);
+    rotate: -7deg;
+  }
+  .emblem canvas { width: 46px; height: 46px; image-rendering: pixelated; }
+  h1 {
+    margin: 0;
+    font-size: clamp(2.2rem, 5.2vw, 4.15rem);
+    font-weight: 1000;
+    line-height: .96;
+    letter-spacing: -.078em;
+  }
+  .subtitle { margin: 8px 0 0; color: var(--muted); font-size: clamp(.9rem, 2vw, 1.1rem); font-weight: 650; }
+  .cabinet {
+    overflow: hidden;
+    border: 3px solid var(--ink);
+    border-radius: 22px;
+    box-shadow: 0 7px var(--ink);
+    background: var(--ink);
+  }
+  .panel {
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 15px 9px;
+    color: var(--paper);
+  }
+  .score {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font: 800 .74rem ui-monospace, monospace;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+  }
+  .score-value { color: var(--lime); font-size: 1.4rem; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+  .panel-actions { display: flex; align-items: center; gap: 8px; }
+  .panel button {
+    min-height: 36px;
+    padding: 0 11px;
+    border: 1px solid #758777;
+    border-radius: 9px;
+    background: #31483d;
+    color: var(--paper);
+    font-size: .82rem;
+    font-weight: 800;
+  }
+  .panel button:hover { background: #415d4e; }
+  .panel button:focus-visible { outline-color: var(--lime); }
+  .panel button[aria-pressed="true"] { background: var(--lime); color: var(--ink); border-color: var(--lime); }
+  .mic { display: flex; align-items: center; gap: 8px; }
+  .mic-icon { position: relative; width: 12px; height: 11px; border: solid currentColor; border-width: 0 2px 2px; border-radius: 0 0 10px 10px; }
+  .mic-icon::before { content: ""; position: absolute; width: 4px; height: 9px; background: currentColor; border-radius: 4px; left: 2px; bottom: 2px; }
+  .mic-icon::after { content: ""; position: absolute; width: 2px; height: 3px; background: currentColor; left: 3px; bottom: -5px; }
+  .panel .reset, .panel .sound { padding: 0; width: 38px; font-size: 1.23rem; }
+  .panel .sound { position: relative; }
+  .sound[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 50% 8px auto;
+    height: 2px;
+    background: currentColor;
+    rotate: -45deg;
+  }
+  .scene {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    height: clamp(285px, 43vw, 433px);
+    background: #cee7b4;
+  }
+  #pond { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+  .welcome {
+    position: absolute;
+    top: 9%;
+    left: 50%;
+    translate: -50% 0;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: 13px 15px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 15px;
+    box-shadow: 0 4px var(--ink);
+    text-align: center;
+  }
+  .welcome-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .welcome h2 { margin: 1px 0 10px; font-size: clamp(1.2rem, 4vw, 1.75rem); letter-spacing: -.035em; }
+  .start {
+    min-height: 43px;
+    border: 2px solid var(--ink);
+    border-radius: 9px;
+    background: var(--lime);
+    color: var(--ink);
+    padding: 5px 12px;
+    font-size: .91rem;
+    font-weight: 850;
+  }
+  .start:hover { background: #c6e967; }
+  .start.secondary { background: #fff9e9; }
+  .start.secondary:hover { background: var(--cream); }
+  .prompt {
+    position: absolute;
+    left: 50%;
+    top: 13%;
+    translate: -50% 0;
+    min-width: 155px;
+    max-width: 94%;
+    padding: 7px 16px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: 0 4px var(--ink);
+    text-align: center;
+    white-space: nowrap;
+    font-size: clamp(1.15rem, 4vw, 1.85rem);
+    line-height: 1.15;
+    font-weight: 950;
+  }
+  .prompt[data-kind="jump"] { background: var(--lime); }
+  .prompt[data-kind="duck"] { background: var(--pink); }
+  .prompt small { display: block; margin-top: 3px; font-size: .7rem; font-weight: 750; }
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; background: #e9e6c8; }
+  .action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 64px;
+    padding: 7px;
+    border: 2px solid var(--ink);
+    border-radius: 11px;
+    box-shadow: 0 3px var(--ink);
+    background: var(--lime);
+    color: var(--ink);
+    font-size: clamp(1.05rem, 2.8vw, 1.5rem);
+    font-weight: 900;
+  }
+  .action:hover, .action[data-active="true"] { background: #c5e864; }
+  .action.duck { background: var(--pink); }
+  .action.duck:hover, .action.duck[data-active="true"] { background: #ffad91; }
+  .action[data-active="true"] { translate: 0 2px; box-shadow: 0 1px var(--ink); }
+  .action:disabled { opacity: .68; cursor: default; }
+  .arrow {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 5px 20px;
+    flex-wrap: wrap;
+    padding: 16px 2px 0;
+    color: var(--muted);
+    font-size: .82rem;
+    font-weight: 680;
+  }
+  .footer p { margin: 0; }
+  .footer .voice-compatibility {
+    flex-basis: 100%;
+    max-width: 72ch;
+    font-size: .76rem;
+    font-weight: 560;
+    line-height: 1.5;
+  }
+  .volume-control { display: flex; align-items: center; gap: 8px; min-height: 30px; }
+  .volume-control input { width: clamp(108px, 26vw, 152px); margin: 0; accent-color: #3b7152; cursor: pointer; }
+  .volume-control input:focus-visible { outline: 2px solid #21705e; outline-offset: 4px; }
+  .volume-value { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+  .intro {
+    width: min(620px, calc(100% - 28px));
+    max-height: calc(100% - 28px);
+    padding: clamp(16px, 4vw, 28px);
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 6px var(--ink), 0 18px 45px #192c2780;
+  }
+  .intro::backdrop { background: #223a30b8; }
+  .intro h2 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.55rem); line-height: 1; letter-spacing: -.055em; }
+  .intro-story { margin: 10px 0 16px; color: var(--muted); font-size: .95rem; line-height: 1.45; }
+  .intro-commands { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .intro-command { padding: 10px 12px; border: 2px solid var(--ink); border-radius: 10px; background: var(--lime); }
+  .intro-command:last-child { background: var(--pink); }
+  .intro-command h3 { margin: 0; font-size: clamp(1.05rem, 3.5vw, 1.35rem); }
+  .intro-command p { margin: 5px 0 0; font-size: .83rem; line-height: 1.35; }
+  .intro-accept { display: block; min-width: 138px; margin: 18px auto 0; }
+  .intro-credits { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid #cbc5a8; text-align: center; color: var(--muted); font-size: .83rem; line-height: 1.5; }
+  .intro-credits strong { color: var(--ink); }
+  @media (max-width: 440px) { .intro-commands { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) {
+    .shell { width: calc(100% - 24px); padding-top: 23px; }
+    .masthead { gap: 13px; margin-bottom: 19px; }
+    .emblem { flex-basis: 45px; width: 45px; height: 45px; border-radius: 12px; }
+    .emblem canvas { width: 34px; height: 34px; }
+    .panel { padding-inline: 8px; gap: 7px; }
+    .score { font-size: .62rem; gap: 5px; letter-spacing: .025em; }
+    .score-value { font-size: 1.15rem; }
+    .panel-actions { gap: 5px; }
+    .controls { gap: 8px; padding: 8px 8px 11px; }
+    .action { gap: 7px; min-height: 59px; }
+    .arrow { width: 26px; height: 26px; }
+    .welcome { top: 7%; }
+  }
+  @media (max-width: 440px) {
+    .panel .mic { position: relative; justify-content: center; width: 38px; padding: 0; }
+    .mic-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="masthead">
+    <span class="emblem" aria-hidden="true"><canvas id="badge" width="38" height="38"></canvas></span>
+    <div>
+      <h1>Rana Saltarina</h1>
+      <p class="subtitle">Ayudá a la rana a cruzar el charco y llegar a la casa de su novia.</p>
+    </div>
+  </header>
+
+  <section class="cabinet" aria-label="Juego Rana Saltarina">
+    <div class="panel">
+      <div class="score"><span>Obstáculos</span><output class="score-value" id="score">0</output><span>/ <span id="total"></span></span></div>
+      <div class="panel-actions">
+        <button class="mic" id="mic" type="button" aria-pressed="false"><span class="mic-icon" aria-hidden="true"></span><span class="mic-label" id="mic-label">Activar micrófono</span></button>
+        <button class="sound" id="sound" type="button" aria-label="Silenciar el sonido" title="Silenciar el sonido" aria-pressed="false"><span aria-hidden="true">♪</span></button>
+        <button class="reset" id="reset" type="button" aria-label="Reiniciar juego" title="Reiniciar juego">↻</button>
+      </div>
+    </div>
+
+    <div class="scene" id="scene">
+      <canvas id="pond" width="480" height="210" role="img" aria-label="La rana junto a su casita al comienzo del camino"></canvas>
+      <div class="welcome" id="welcome">
+        <h2 id="finish-title" hidden>¡Llegaste a la casa de tu novia!</h2>
+        <div class="welcome-actions">
+          <button class="start" id="play-voice" type="button">Jugar con micrófono</button>
+          <button class="start secondary" id="play-buttons" type="button">Jugar con botones</button>
+        </div>
+      </div>
+      <div class="prompt" id="prompt" role="status" hidden><span id="prompt-word"></span><small id="prompt-obstacle" hidden></small></div>
+    </div>
+
+    <div class="controls">
+      <button class="action" id="jump" type="button"><span class="arrow" aria-hidden="true">↑</span> Salta</button>
+      <button class="action duck" id="duck" type="button"><span class="arrow" aria-hidden="true">↓</span> Agachate</button>
+    </div>
+  </section>
+  <div class="footer">
+    <div class="volume-control" id="volume-control">
+      <label for="volume">Volumen</label>
+      <input id="volume" type="range" min="0" max="100" value="85" aria-valuetext="85%">
+      <span class="volume-value" id="volume-value" aria-hidden="true">85%</span>
+    </div>
+    <p id="voice-status" role="status">Micrófono apagado.</p>
+    <p class="voice-compatibility" id="voice-compatibility">Los comandos por micrófono se probaron en Google Chrome y Microsoft Edge. Su disponibilidad puede variar según el navegador y los permisos del micrófono. También podés jugar con los botones o el teclado.</p>
+    <p>Teclado: ↑ o espacio para saltar · ↓ para agacharte</p>
+  </div>
+
+  <dialog class="intro" id="intro" aria-labelledby="intro-title" aria-describedby="intro-story">
+    <h2 id="intro-title">El viaje de la ranita</h2>
+    <p class="intro-story" id="intro-story">La ranita salió de su casita para visitar a su novia. Ayudala a cruzar el charco y esquivar 20 obstáculos para llegar a la casa donde la espera.</p>
+    <div class="intro-commands" aria-label="Comandos de voz">
+      <section class="intro-command">
+        <h3>Decí «salta»</h3>
+        <p>También funciona con <span id="intro-jump-words"></span>.</p>
+      </section>
+      <section class="intro-command">
+        <h3>Decí «agachate»</h3>
+        <p>También funciona con <span id="intro-duck-words"></span>.</p>
+      </section>
+    </div>
+    <button class="start intro-accept" id="accept-intro" type="button" autofocus>Aceptar</button>
+    <p class="intro-credits"><strong>Dedicado para los sobrinos Felipe y Lando</strong><br>Creado por el tío Mathias Burgio</p>
+  </dialog>
+</main>
+<script>
+'use strict';
+
+const get = (id) => document.getElementById(id);
+const intro = get('intro');
+const scene = get('scene');
+const canvas = get('pond');
+const ctx = canvas.getContext('2d');
+const score = get('score');
+const prompt = get('prompt');
+const promptWord = get('prompt-word');
+const promptObstacle = get('prompt-obstacle');
+const controls = { jump: get('jump'), duck: get('duck') };
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const floor = 169;
+const layout = { width: 480, height: 210, frogX: 104 };
+const words = { jump: '¡Salta!', duck: '¡Agachate!' };
+const obstacleTypes = {
+  rock: { kind: 'jump', name: 'Piedra', draw: drawRock },
+  log: { kind: 'jump', name: 'Tronco', draw: drawLog },
+  mushroom: { kind: 'jump', name: 'Hongo', draw: drawMushroom },
+  puddle: { kind: 'jump', name: 'Charquito', draw: drawPuddle },
+  snail: { kind: 'jump', name: 'Caracol', draw: drawSnail },
+  dragonfly: { kind: 'duck', name: 'Libélula', draw: drawDragonfly },
+  pigeon: { kind: 'duck', name: 'Paloma', draw: drawPigeon },
+  butterfly: { kind: 'duck', name: 'Mariposa', draw: drawButterfly },
+  branch: { kind: 'duck', name: 'Rama baja', draw: drawBranch }
+};
+const course = [
+  'rock', 'dragonfly', 'log', 'pigeon', 'mushroom', 'butterfly', 'puddle', 'branch', 'snail', 'dragonfly',
+  'pigeon', 'log', 'butterfly', 'rock', 'puddle', 'branch', 'mushroom', 'pigeon', 'snail', 'butterfly'
+];
+get('total').textContent = String(course.length);
+
+const game = {
+  started: false, finished: false, points: 0, obstacle: null, motion: null,
+  scenery: 0, response: 0, party: 0, arrival: 0
+};
+
+function box(x, y, width, height, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.round(x), Math.round(y), Math.round(width), Math.round(height));
+}
+
+function pixels(x, y, rows, palette, size = 2, target = ctx) {
+  rows.forEach((row, rowIndex) => {
+    [...row].forEach((code, colIndex) => {
+      if (code === '.') return;
+      target.fillStyle = palette[code];
+      target.fillRect(Math.round(x) + colIndex * size, Math.round(y) + rowIndex * size, size, size);
+    });
+  });
+}
+
+const frogArt = [
+  '...###....###...',
+  '..#aaa#..#aaa#..',
+  '..#aww####wwa#..',
+  '..#wpCCCCCCpw#..',
+  '.#aCCCCCCCCCCa#.',
+  '.#aCCtCCCCtCa#..',
+  '#aaCCC####CCaa#.',
+  '#aaaooCCCCooaa#.',
+  '.#aaEEEEEEEEa#..',
+  '..#aEEEEEEEE#...',
+  '.##aaaaaCaaa##..',
+  '#aa###aa#a##aa#.',
+  '###..####..###..'
+];
+const crouchArt = [
+  '...###....###...',
+  '..#aww####wwa#..',
+  '.#awpCCCCCCpwa#.',
+  '.#aCCtCCCCtCCa#.',
+  '#aaCoo####ooCaa#',
+  '#aaaEEEEEEEEaaa#',
+  '#####......#####'
+];
+const frogPalette = {
+  '#': '#243c2a', a: '#76a94f', w: '#fff1b7', p: '#26352c',
+  C: '#a5cf64', E: '#e8e484', t: '#638d45', o: '#e89072'
+};
+pixels(3, 7, frogArt, frogPalette, 2, get('badge').getContext('2d'));
+
+function shape(points, color) {
+  ctx.beginPath();
+  for (const [x, y] of points) ctx.lineTo(Math.round(x), Math.round(y));
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function tilePositions(width, spacing, shift, draw) {
+  for (let n = -1; n <= Math.ceil(width / spacing) + 1; n++) {
+    const x = n * spacing - shift % spacing;
+    draw(x, n);
+  }
+}
+
+function cattail(x, y, size, shade, tip) {
+  box(x, y, 2, size, shade);
+  box(x - 1, y, 4, 8, tip);
+  shape([[x + 1,y + size], [x + 1,y + size - 8], [x - 5,y + size - 14], [x - 4,y + size - 8]], shade);
+  shape([[x + 1,y + size - 1], [x + 1,y + size - 5], [x + 8,y + size - 16], [x + 7,y + size - 8]], shade);
+}
+
+function lily(x, y, flower) {
+  shape([[x,y], [x + 4,y - 4], [x + 17,y - 4], [x + 22,y - 1], [x + 15,y + 1], [x + 21,y + 4], [x + 5,y + 4]], '#437d63');
+  box(x + 5,y - 3,11,2,'#72a56a');
+  if (!flower) return;
+  box(x + 7,y - 9,3,6,'#e8878e');
+  box(x + 10,y - 11,4,8,'#fac1af');
+  box(x + 14,y - 8,3,5,'#e8878e');
+  box(x + 10,y - 7,4,2,'#ffe49a');
+}
+
+function drawPond(time) {
+  const width = layout.width;
+  const shift = game.scenery;
+  box(0, 0, width, 115, '#e5edbd');
+  box(0, 68, width, 55, '#d8e9b3');
+  const sunX = width - 76;
+  shape([[sunX - 21,39],[sunX - 16,28],[sunX - 7,23],[sunX + 7,23],[sunX + 16,28],[sunX + 21,39],[sunX + 16,50],[sunX + 7,55],[sunX - 7,55],[sunX - 16,50]], '#f7d88f');
+  box(sunX - 29, 39, 59, 3, '#fff2c2');
+  box(sunX - 17, 51, 39, 2, '#fff2c2');
+
+  tilePositions(width, 155, shift * .14, (x, n) => {
+    const y = n % 2 === 0 ? 33 : 52;
+    box(x + 19,y + 6,48,5,'#fbf4cf');
+    box(x + 28,y + 2,23,5,'#fbf4cf');
+    box(x + 38,y - 1,12,6,'#fbf4cf');
+    box(x + 60,y + 14,13,2,'#f5f2ce');
+    shape([[x - 10,103],[x + 31,71],[x + 50,71],[x + 79,93],[x + 100,78],[x + 122,78],[x + 157,103]], '#b5d5a4');
+    shape([[x - 13,107],[x + 17,93],[x + 36,93],[x + 68,101],[x + 90,90],[x + 116,92],[x + 157,106]], '#8eb88c');
+  });
+
+  box(0, 104, width, 65, '#84b59d');
+  box(0, 104, width, 3, '#739979');
+  box(0, 128, width, 42, '#75ac95');
+  tilePositions(width, 88, shift * .46, (x, n) => {
+    box(x + 12,112,23,2,'#c4d8ad');
+    box(x + 45,121 + (n % 2) * 3,26,2,'#a1c5a7');
+    box(x + 7,146,36,2,'#a1c5a7');
+    box(x + 51,154,13,2,'#94bea0');
+    cattail(x + 69, 87 + (n % 2) * 3, 23, '#5d8a68', '#6a7a50');
+    cattail(x + 77, 92, 17, '#6b9470', '#7e8659');
+    lily(x + 10, 135 + (n % 2) * 6, n % 2 === 0);
+    lily(x + 55, 157 + (n % 2) * 2, n % 2 !== 0);
+  });
+
+  box(0, 167, width, 43, '#426c50');
+  box(0, 169, width, 5, '#a8c76c');
+  box(0, 174, width, 6, '#7ba351');
+  box(0, 188, width, 22, '#395d48');
+  tilePositions(width, 42, shift, (x, n) => {
+    const y = n % 2 === 0 ? 0 : 5;
+    box(x,165,10,4,'#a8c76c');
+    box(x + 4,162,3,5,'#a8c76c');
+    box(x + 17,175,6,4,'#7ba351');
+    box(x + 21,181 + y,9,3,'#567a50');
+    box(x + 5,191 + y,12,3,'#527650');
+    box(x + 8,194 + y,6,2,'#658454');
+    box(x + 29,200,6,2,'#4c6f50');
+  });
+
+  if (!reducedMotion) {
+    tilePositions(width, 183, shift * .28, (x, n) => {
+      const bob = Math.round(Math.sin(time * 2 + n * 2) * 3);
+      box(x + 37, 79 + bob, 2, 2, '#fff4bd');
+      box(x + 44, 85 - bob, 2, 2, '#fff4bd');
+    });
+  }
+}
+
+function drawRock(x) {
+  shape([[x - 17,floor], [x - 16,floor - 9], [x - 10,floor - 16], [x + 6,floor - 17], [x + 14,floor - 11], [x + 17,floor]], '#354b37');
+  shape([[x - 14,floor - 2], [x - 13,floor - 8], [x - 8,floor - 14], [x + 5,floor - 15], [x + 12,floor - 10], [x + 14,floor - 2]], '#8d8864');
+  shape([[x - 13,floor - 9], [x - 8,floor - 14], [x + 5,floor - 15], [x + 11,floor - 11], [x + 2,floor - 9]], '#c9b982');
+  box(x - 9, floor - 7, 6, 2, '#a99d73');
+  box(x + 5, floor - 4, 5, 2, '#6d7054');
+}
+
+function drawLog(x) {
+  box(x - 17, floor - 13, 28, 13, '#654c36');
+  box(x - 15, floor - 11, 22, 3, '#a1744a');
+  box(x - 16, floor - 5, 24, 2, '#886144');
+  shape([[x + 6, floor - 13], [x + 13, floor - 13], [x + 17, floor - 9], [x + 17, floor - 3], [x + 13, floor], [x + 6, floor], [x + 3, floor - 4], [x + 3, floor - 9]], '#ce9b61');
+  box(x + 8, floor - 9, 5, 5, '#a47047');
+  box(x + 9, floor - 8, 3, 3, '#eacf91');
+  box(x - 15, floor - 15, 7, 3, '#789653');
+}
+
+function drawMushroom(x) {
+  box(x - 4, floor - 10, 9, 10, '#9a7560');
+  box(x - 3, floor - 10, 6, 9, '#f2d6aa');
+  shape([[x - 15, floor - 8], [x - 13, floor - 15], [x - 7, floor - 20], [x + 6, floor - 20], [x + 13, floor - 16], [x + 16, floor - 8]], '#ad5c5b');
+  box(x - 7, floor - 19, 12, 4, '#dc795f');
+  box(x - 8, floor - 15, 4, 3, '#f8db9f');
+  box(x + 4, floor - 14, 4, 3, '#f8db9f');
+  box(x - 13, floor - 9, 26, 2, '#854950');
+}
+
+function drawPuddle(x) {
+  shape([[x - 21, floor], [x - 16, floor - 4], [x - 7, floor - 4], [x - 2, floor - 7], [x + 12, floor - 7], [x + 20, floor - 4], [x + 22, floor], [x + 18, floor + 3], [x - 17, floor + 3]], '#306e78');
+  box(x - 12, floor - 3, 27, 4, '#68a7af');
+  box(x - 7, floor - 4, 11, 2, '#afd6cb');
+  box(x + 10, floor - 2, 6, 1, '#bfe2d2');
+}
+
+function drawSnail(x) {
+  box(x - 17, floor - 4, 34, 4, '#70834b');
+  box(x + 8, floor - 8, 8, 6, '#b1bc65');
+  box(x + 9, floor - 12, 2, 7, '#9eab58');
+  box(x + 14, floor - 12, 2, 7, '#9eab58');
+  box(x + 14, floor - 13, 2, 2, '#354b37');
+  shape([[x - 13, floor - 6], [x - 13, floor - 12], [x - 8, floor - 17], [x + 1, floor - 17], [x + 7, floor - 12], [x + 7, floor - 5], [x + 4, floor - 3], [x - 9, floor - 3]], '#854e4c');
+  box(x - 10, floor - 14, 13, 9, '#d39171');
+  box(x - 7, floor - 12, 7, 5, '#aa6660');
+  box(x - 5, floor - 11, 3, 2, '#e4ae83');
+}
+
+function drawDragonfly(x, time) {
+  const y = floor - 27;
+  const up = reducedMotion || Math.floor(time * 11) % 2 === 0;
+  box(x - 12, y + (up ? -8 : 1), 13, 4, '#d8ecd7');
+  box(x - 7, y + (up ? -12 : 4), 9, 4, '#f1edbe');
+  box(x + 1, y - 2, 9, 6, '#65475a');
+  box(x + 2, y - 2, 5, 3, '#e18a8f');
+  box(x - 13, y, 17, 3, '#915b75');
+  box(x + 9, y - 2, 4, 4, '#554257');
+  box(x + 10, y - 2, 2, 2, '#fbe2a4');
+}
+
+function drawPigeon(x, time) {
+  const y = floor - 27;
+  const wing = reducedMotion || Math.floor(time * 8) % 2 === 0 ? -1 : 1;
+  shape([[x - 17,y - 6],[x - 8,y - 4],[x - 2,y + 2],[x - 11,y + 3]], '#65727c');
+  shape([[x - 12,y - 4],[x + 9,y - 5],[x + 12,y + 1],[x + 6,y + 6],[x - 4,y + 6]], '#9693a2');
+  shape([[x - 4,y],[x - 11,y + wing * 10],[x - 4,y + wing * 12],[x + 4,y + 1]], '#6e7489');
+  box(x + 5,y - 8,6,9,'#6e8995');
+  box(x + 7,y - 11,8,7,'#858a9d');
+  box(x + 12,y - 9,2,2,'#263e38');
+  box(x + 15,y - 8,4,2,'#dfba7d');
+  box(x + 5,y - 3,5,2,'#779c90');
+}
+
+function drawButterfly(x, time) {
+  const y = floor - 29;
+  const wings = reducedMotion || Math.floor(time * 9) % 2 === 0 ? 12 : 7;
+  for (const side of [-1, 1]) {
+    shape([[x,y],[x + side * 4,y - 9],[x + side * (wings - 2),y - 12],[x + side * wings,y - 9],[x + side * wings,y - 4],[x + side * 7,y + 1],[x + side * 9,y + 4],[x + side * 6,y + 8],[x + side * 2,y + 6]], '#ad5a73');
+    box(x + side * (wings - 4) - 1,y - 8,3,4,'#f6b793');
+  }
+  box(x - 1, y - 5, 3, 13, '#59455e');
+  box(x - 3, y - 7, 2, 3, '#59455e');
+  box(x + 2, y - 7, 2, 3, '#59455e');
+}
+
+function drawBranch(x) {
+  const y = floor - 28;
+  shape([[x - 20,y + 2],[x - 7,y - 4],[x + 7,y - 4],[x + 17,y - 10],[x + 21,y - 7],[x + 8,y + 1],[x - 4,y + 1],[x - 19,y + 6]], '#79593e');
+  box(x - 9,y - 8,3,6,'#79593e');
+  box(x - 14,y - 12,8,5,'#588355');
+  box(x + 8,y - 13,10,5,'#6c9f60');
+  box(x + 16,y - 15,8,4,'#87aa62');
+  box(x - 16,y + 1,10,2,'#b08751');
+}
+
+function drawHome(x, destination = false) {
+  const roof = destination ? '#bc6678' : '#53815d';
+  const roofLight = destination ? '#e29195' : '#82a763';
+  const roofDark = destination ? '#8c505f' : '#3a6049';
+  const wall = destination ? '#efd6c3' : '#f0d1a0';
+  box(x - 24, floor - 34, 48, 34, '#805b4d');
+  box(x - 22, floor - 34, 44, 32, wall);
+  box(x + 12, floor - 53, 7, 18, '#a06858');
+  box(x + 10, floor - 55, 11, 4, '#c38169');
+  shape([[x - 30,floor - 33],[x - 6,floor - 57],[x + 6,floor - 57],[x + 30,floor - 33]], roofDark);
+  shape([[x - 25,floor - 35],[x - 5,floor - 55],[x + 5,floor - 55],[x + 25,floor - 35]], roof);
+  box(x - 5, floor - 52, 10, 2, roofLight);
+  box(x - 12, floor - 45, 24, 2, roofLight);
+  box(x - 19, floor - 38, 38, 2, roofLight);
+  box(x - 17, floor - 25, 12, 12, '#765965');
+  box(x - 15, floor - 23, 8, 8, '#ffd888');
+  box(x - 12, floor - 23, 2, 8, '#a57461');
+  box(x - 15, floor - 20, 8, 2, '#a57461');
+  box(x - 18, floor - 13, 14, 2, roofDark);
+  box(x + 2, floor - 23, 15, 23, '#765965');
+  box(x + 4, floor - 21, 11, 19, destination ? '#94778b' : '#a37757');
+  box(x + 11, floor - 11, 2, 2, '#ffe49a');
+  box(x - 1, floor - 2, 21, 3, '#af8573');
+  if (destination) drawHeart(x, floor - 43, '#ffe6bc', 1);
+  for (const offset of [-29, 26]) {
+    box(x + offset, floor - 6, 2, 6, '#5c8250');
+    box(x + offset - 2, floor - 8, 6, 3, destination ? '#e58f95' : '#f0c96d');
+  }
+}
+
+function drawHeart(x, y, color, size) {
+  const heartArt = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
+  pixels(x - 3 * size, y, heartArt, { '#': color }, size);
+}
+
+function drawDestination(time, houseX) {
+  for (let x = layout.frogX + 12; x < houseX - 22; x += 14) {
+    box(x, floor - 1, 8, 2, '#d2bb84');
+  }
+  drawHome(houseX, true);
+  const x = houseX - 23;
+  const girlfriendPalette = { ...frogPalette, a: '#83ac58', C: '#b3d77a' };
+  pixels(x - 16, floor - frogArt.length * 2, frogArt, girlfriendPalette);
+  pixels(x + 3, floor - 32, ['##.##', '#####', '##.##'], { '#': '#cf718d' });
+  box(x + 7, floor - 30, 2, 2, '#fff0b7');
+  if (game.arrival === 1) {
+    const bob = reducedMotion ? 0 : Math.sin(time * 3) * 2;
+    drawHeart(houseX - 40, floor - 46 + bob, '#d97189', 2);
+  }
+}
+
+function motionProgress() {
+  return game.motion ? Math.min(1, game.motion.elapsed / game.motion.duration) : 0;
+}
+
+function drawFrog(time, x = layout.frogX, extraRise = 0) {
+  const progress = motionProgress();
+  const jumping = game.motion?.kind === 'jump';
+  const ducking = game.motion?.kind === 'duck';
+  const rise = jumping ? Math.sin(Math.PI * progress) * 46 : extraRise;
+  const pose = ducking ? crouchArt : frogArt;
+  const blink = !game.motion && !reducedMotion && time % 4.5 > 4.36;
+  const palette = blink ? { ...frogPalette, w: '#91ba55', p: '#76a94f' } : frogPalette;
+  box(x - 11 + rise / 8, floor + 1, 23 - rise / 4, 2, '#63864d');
+  pixels(x - 16, floor - pose.length * 2 - rise, pose, palette);
+}
+
+function draw(time) {
+  drawPond(time);
+  const homeX = Math.max(32, layout.frogX - 55) - game.scenery;
+  if (homeX > -34 && !game.finished) drawHome(homeX);
+  const obstacle = game.obstacle;
+  if (obstacle) {
+    obstacle.draw(obstacle.x, time);
+  } else if (!game.finished) {
+    drawRock(layout.width - 38);
+    drawDragonfly(layout.width - 86, time);
+  }
+  if (game.finished) {
+    const houseX = Math.min(layout.width - 47, Math.round(layout.width * .72));
+    const frogX = layout.frogX + (houseX - 57 - layout.frogX) * game.arrival;
+    const hop = Math.abs(Math.sin(game.arrival * Math.PI * 3)) * 12;
+    drawDestination(time, houseX);
+    drawFrog(time, frogX, hop);
+    return;
+  }
+  drawFrog(time);
+  if (game.party > 0 && !reducedMotion) {
+    const spread = (1 - game.party / .65) * 26;
+    for (let i = 0; i < 6; i++) {
+      const angle = .35 + i * .48;
+      const x = layout.frogX + Math.cos(angle) * (17 + spread);
+      const y = floor - 20 - Math.sin(angle) * (18 + spread);
+      box(x,y,3,3,i % 2 ? '#ffe49a' : '#fff7d2');
+    }
+  }
+}
+
+function resize() {
+  const { width, height } = scene.getBoundingClientRect();
+  if (!width || !height) return;
+  const oldFrog = layout.frogX;
+  layout.width = Math.max(255, Math.round(width * layout.height / height));
+  layout.frogX = Math.round(layout.width * (layout.width < 350 ? .27 : .23));
+  if (game.obstacle) game.obstacle.x += layout.frogX - oldFrog;
+  canvas.width = layout.width;
+  canvas.height = layout.height;
+  draw(performance.now() / 1000);
+}
+new ResizeObserver(resize).observe(scene);
+
+function showPrompt(message, kind = '', obstacleName = '') {
+  if (promptWord.textContent !== message) promptWord.textContent = message;
+  if (promptObstacle.textContent !== obstacleName) promptObstacle.textContent = obstacleName;
+  promptObstacle.hidden = !obstacleName;
+  prompt.dataset.kind = kind;
+  prompt.hidden = !message;
+}
+
+function spawnObstacle() {
+  const obstacle = obstacleTypes[course[game.points]];
+  game.obstacle = { ...obstacle, x: Math.max(layout.width - 37, layout.frogX + 94), phase: 'approach' };
+}
+
+function startGame() {
+  unlockSound();
+  restartMusic();
+  get('welcome').hidden = true;
+  get('finish-title').hidden = true;
+  canvas.setAttribute('aria-label', 'La rana cruza el charco para llegar a la casa de su novia');
+  game.started = true;
+  game.finished = false;
+  game.points = 0;
+  game.motion = null;
+  game.scenery = 0;
+  game.party = 0;
+  game.arrival = 0;
+  game.response = 0;
+  controls.jump.disabled = false;
+  controls.duck.disabled = false;
+  controls.jump.dataset.active = 'false';
+  controls.duck.dataset.active = 'false';
+  score.value = '0';
+  showPrompt('');
+  spawnObstacle();
+}
+
+function finishGame() {
+  game.finished = true;
+  game.obstacle = null;
+  controls.jump.disabled = true;
+  controls.duck.disabled = true;
+  showPrompt('');
+  if (speech.wanted) stopVoice('¡Superaste los 20 obstáculos! Micrófono apagado.');
+  canvas.setAttribute('aria-label', 'La rana llega a la casa de techo rosa de su novia');
+  if (reducedMotion) {
+    game.arrival = 1;
+    showEnding();
+  }
+}
+
+function showEnding() {
+  playEndingSound();
+  get('finish-title').hidden = false;
+  get('welcome').hidden = false;
+  get('play-voice').focus();
+}
+
+function move(kind) {
+  if (game.finished) return;
+  if (!game.started) startGame();
+  const obstacle = game.obstacle;
+  if (obstacle.phase === 'passing') return;
+  if (obstacle.phase === 'waiting' && obstacle.kind !== kind) {
+    startMotion(kind, kind === 'jump' ? .68 : .55);
+    return;
+  }
+  const ready = obstacle.phase === 'waiting' || obstacle.x <= layout.frogX + 78;
+  if (ready && obstacle.kind === kind) {
+    obstacle.x = layout.frogX + 56;
+    obstacle.phase = 'passing';
+    controls.jump.dataset.active = 'false';
+    controls.duck.dataset.active = 'false';
+    startMotion(kind, 1.04);
+    game.response = 0;
+    showPrompt('');
+    return;
+  }
+  if (game.motion) return;
+  startMotion(kind, kind === 'jump' ? .68 : .55);
+}
+
+function startMotion(kind, duration) {
+  if (game.motion?.kind !== kind || game.motion.duration !== duration) playMovementSound(kind);
+  controls[kind].dataset.active = 'true';
+  game.motion = { kind, elapsed: 0, duration };
+}
+
+function update(dt) {
+  game.party = Math.max(0, game.party - dt);
+  if (game.finished) {
+    if (game.arrival < 1) {
+      game.arrival = Math.min(1, game.arrival + dt / 1.3);
+      if (game.arrival === 1) showEnding();
+    }
+    return;
+  }
+  if (game.response > 0) {
+    game.response -= dt;
+    if (game.response <= 0) showPrompt('');
+  }
+  const motion = game.motion;
+  if (motion) {
+    motion.elapsed += dt;
+    if (motion.elapsed >= motion.duration) {
+      controls[motion.kind].dataset.active = 'false';
+      game.motion = null;
+    }
+  }
+  const obstacle = game.obstacle;
+  if (obstacle.phase === 'approach') {
+    const distance = Math.min(96 * dt, Math.max(0, obstacle.x - (layout.frogX + 56)));
+    obstacle.x -= distance;
+    game.scenery += distance;
+    if (obstacle.x <= layout.frogX + 56) {
+      obstacle.phase = 'waiting';
+      game.response = 0;
+      showPrompt(words[obstacle.kind], obstacle.kind, obstacle.name);
+    }
+  } else if (obstacle.phase === 'passing') {
+    obstacle.x -= 103 * dt;
+    game.scenery += 103 * dt;
+    if (!game.motion) {
+      game.points += 1;
+      score.value = String(game.points);
+      game.party = .65;
+      if (game.points === course.length) {
+        finishGame();
+        return;
+      }
+      game.response = .82;
+      showPrompt(game.points % 5 === 0 ? '¡Van ' + game.points + '!' : '¡Muy bien!');
+      spawnObstacle();
+    }
+  }
+}
+
+const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+const soundButton = get('sound');
+const volumeSlider = get('volume');
+const volumeValue = get('volume-value');
+const sound = { context: null, output: null, music: null, muted: false, nextNote: 0, step: 0 };
+const maxOutputGain = 2.4;
+const musicLevels = { listening: .16, normal: .3 };
+const musicBars = [
+  { melody: [72, 0, 76, 79, 76, 0, 74, 72], bass: [48, 55] },
+  { melody: [69, 0, 72, 76, 79, 0, 76, 72], bass: [45, 52] },
+  { melody: [69, 0, 72, 77, 81, 0, 77, 72], bass: [41, 48] },
+  { melody: [71, 0, 74, 79, 77, 0, 74, 71], bass: [43, 50] }
+];
+const musicStepSeconds = .255;
+
+function outputLevel() {
+  return sound.muted ? 0 : maxOutputGain * Number(volumeSlider.value) / 100;
+}
+
+function musicLevel() {
+  return speech.wanted ? musicLevels.listening : musicLevels.normal;
+}
+
+function unlockSound() {
+  if (sound.muted || !AudioContextClass) return;
+  if (!sound.context) {
+    try {
+      const context = new AudioContextClass();
+      const output = context.createGain();
+      const music = context.createGain();
+      const compressor = context.createDynamicsCompressor();
+      compressor.threshold.value = -8;
+      compressor.knee.value = 6;
+      compressor.ratio.value = 12;
+      compressor.attack.value = .003;
+      compressor.release.value = .1;
+      output.gain.value = outputLevel();
+      music.gain.value = musicLevel();
+      music.connect(output);
+      output.connect(compressor);
+      compressor.connect(context.destination);
+      Object.assign(sound, { context, output, music });
+    } catch {
+      return;
+    }
+  }
+  if (sound.context.state !== 'running') sound.context.resume().catch(() => {});
+}
+
+function playTone(bus, time, pitch, endPitch, duration, volume, wave = 'sine') {
+  const context = sound.context;
+  const oscillator = context.createOscillator();
+  const envelope = context.createGain();
+  const end = time + duration;
+  oscillator.type = wave;
+  oscillator.frequency.setValueAtTime(pitch, time);
+  if (endPitch !== pitch) oscillator.frequency.exponentialRampToValueAtTime(endPitch, end);
+  envelope.gain.setValueAtTime(.0001, time);
+  envelope.gain.exponentialRampToValueAtTime(volume, time + .014);
+  envelope.gain.exponentialRampToValueAtTime(.0001, end);
+  oscillator.connect(envelope);
+  envelope.connect(bus);
+  oscillator.start(time);
+  oscillator.stop(end + .015);
+  oscillator.onended = () => {
+    oscillator.disconnect();
+    envelope.disconnect();
+  };
+}
+
+function notePitch(note) {
+  return 440 * 2 ** ((note - 69) / 12);
+}
+
+function restartMusic() {
+  sound.step = 0;
+  sound.nextNote = (sound.context?.currentTime ?? 0) + .04;
+}
+
+function scheduleMusic() {
+  const context = sound.context;
+  if (context?.state !== 'running' || sound.muted || !game.started || game.finished || document.hidden) return;
+  const now = context.currentTime;
+  if (sound.nextNote < now) sound.nextNote = now + .025;
+  if (sound.nextNote > now + .08) return;
+  const time = sound.nextNote;
+  const beat = sound.step % 8;
+  const bar = musicBars[Math.floor(sound.step / 8)];
+  const note = bar.melody[beat];
+  if (note) {
+    const pitch = notePitch(note);
+    playTone(sound.music, time, pitch, pitch, .26, .25, 'triangle');
+  }
+  if (beat % 4 === 0) {
+    const bass = notePitch(bar.bass[beat / 4]);
+    playTone(sound.music, time, bass, bass, .56, .36);
+  }
+  sound.step = (sound.step + 1) % (musicBars.length * 8);
+  sound.nextNote += musicStepSeconds;
+}
+
+function playMovementSound(kind) {
+  if (!sound.context || sound.muted) return;
+  const time = sound.context.currentTime + .01;
+  if (kind === 'jump') {
+    playTone(sound.output, time, 280, 710, .19, .19, 'triangle');
+  } else {
+    playTone(sound.output, time, 315, 142, .16, .24);
+  }
+}
+
+function playEndingSound() {
+  if (!sound.context || sound.muted) return;
+  const start = sound.context.currentTime + .02;
+  [72, 76, 79, 84].forEach((note, index) => {
+    const pitch = notePitch(note);
+    playTone(sound.output, start + index * .13, pitch, pitch, index === 3 ? .45 : .23, .14, 'triangle');
+  });
+}
+
+function syncVolume() {
+  const label = volumeSlider.value + '%';
+  volumeValue.textContent = label;
+  volumeSlider.setAttribute('aria-valuetext', label);
+  if (sound.context) {
+    sound.output.gain.setTargetAtTime(outputLevel(), sound.context.currentTime, .02);
+  }
+}
+
+function setSoundMuted(muted) {
+  sound.muted = muted;
+  if (!muted) unlockSound();
+  soundButton.setAttribute('aria-pressed', String(sound.muted));
+  soundButton.setAttribute('title', sound.muted ? 'Activar el sonido' : 'Silenciar el sonido');
+  syncVolume();
+}
+
+if (!AudioContextClass) {
+  soundButton.hidden = true;
+  get('volume-control').hidden = true;
+}
+soundButton.addEventListener('click', () => setSoundMuted(!sound.muted));
+volumeSlider.addEventListener('input', () => {
+  if (sound.muted && Number(volumeSlider.value) > 0) setSoundMuted(false);
+  else syncVolume();
+});
+
+let lastFrame = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - lastFrame) / 1000);
+  lastFrame = now;
+  if (game.started) update(dt);
+  scheduleMusic();
+  draw(now / 1000);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+get('play-buttons').addEventListener('click', startGame);
+get('play-voice').addEventListener('click', () => { startGame(); enableVoice(); });
+get('reset').addEventListener('click', startGame);
+controls.jump.addEventListener('click', () => { unlockSound(); move('jump'); });
+controls.duck.addEventListener('click', () => { unlockSound(); move('duck'); });
+window.addEventListener('keydown', (event) => {
+  if (intro.open || event.target === volumeSlider || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.code === 'Space' && event.target.closest?.('button')) return;
+  const kind = { ArrowUp: 'jump', Space: 'jump', ArrowDown: 'duck' }[event.code];
+  if (!kind) return;
+  event.preventDefault();
+  if (!event.repeat) {
+    unlockSound();
+    move(kind);
+  }
+});
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const spanishLanguages = ['es-AR', 'es-MX', 'es-US', 'es-ES'];
+const onlineSpeech = { lang: 'es-AR', local: false };
+const commandWords = {
+  jump: new Set(['salt', 'salta', 'saltar', 'salte', 'salto', 'brinca', 'brincar', 'arriba']),
+  duck: new Set(['agach', 'agachate', 'agacha', 'agache', 'agachar', 'agacho', 'agacharse', 'baja', 'bajar', 'bajate', 'abajo'])
+};
+const voiceHints = ['salta', 'saltá', 'agachate', 'agáchate', 'brinca', 'bajá', 'arriba', 'abajo'];
+const speech = {
+  wanted: false, instance: null, listening: false, retry: 0,
+  session: 0, config: null, startFailures: 0, useHints: true
+};
+const mic = get('mic');
+const micLabel = get('mic-label');
+const voiceStatus = get('voice-status');
+const voiceCompatibility = get('voice-compatibility');
+if (navigator.brave?.isBrave) {
+  voiceCompatibility.textContent = 'Brave puede limitar el reconocimiento de voz. Se probó en Google Chrome y Microsoft Edge; también podés jugar con los botones o el teclado.';
+}
+
+function setVoiceStatus(message) {
+  voiceStatus.textContent = message;
+  mic.setAttribute('aria-pressed', String(speech.wanted));
+  micLabel.textContent = speech.wanted
+    ? speech.listening ? 'Micrófono activo' : 'Conectando…'
+    : 'Activar micrófono';
+  if (sound.context) {
+    sound.music.gain.setTargetAtTime(musicLevel(), sound.context.currentTime, .08);
+  }
+}
+
+function stopVoice(message = 'Micrófono apagado.') {
+  speech.wanted = false;
+  speech.listening = false;
+  speech.session += 1;
+  clearTimeout(speech.retry);
+  const instance = speech.instance;
+  speech.instance = null;
+  if (instance) instance.abort();
+  setVoiceStatus(message);
+}
+
+function transcriptWords(transcript) {
+  const normalized = transcript.toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return normalized.match(/[a-z]+/g) ?? [];
+}
+
+function commandIn(transcript) {
+  for (const word of transcriptWords(transcript)) {
+    if (commandWords.jump.has(word)) return 'jump';
+    if (commandWords.duck.has(word)) return 'duck';
+  }
+  return null;
+}
+
+function withinOneEdit(candidate, target) {
+  const [shorter, longer] = candidate.length <= target.length ? [candidate, target] : [target, candidate];
+  if (longer.length - shorter.length > 1) return false;
+  let mismatch = 0;
+  while (mismatch < shorter.length && shorter[mismatch] === longer[mismatch]) mismatch += 1;
+  const skipped = shorter.length === longer.length ? 1 : 0;
+  return shorter.slice(mismatch + skipped) === longer.slice(mismatch + 1);
+}
+
+function matchSpeech(result) {
+  const transcript = result[0].transcript.trim();
+  const command = commandIn(transcript);
+  if (command || !result.isFinal) return { command, transcript };
+
+  const alternatives = Array.from(result, (choice) => choice.transcript.trim());
+  const alternate = alternatives.find((phrase) => commandIn(phrase));
+  if (alternate) return { command: commandIn(alternate), transcript };
+
+  // Accept a small transcription error only when the game is waiting for that word.
+  const obstacle = game.obstacle;
+  if (obstacle?.phase === 'waiting') {
+    const tokens = transcriptWords(transcript);
+    if (tokens[0] === 'rana') tokens.shift();
+    const expected = obstacle.kind === 'jump' ? 'salta' : 'agachate';
+    if (tokens.length === 1 && withinOneEdit(tokens[0], expected)) {
+      return { command: obstacle.kind, transcript };
+    }
+  }
+  return { command: null, transcript };
+}
+
+function isCurrentVoiceSession(session) {
+  return speech.wanted && speech.session === session;
+}
+
+async function chooseSpeechMode(session) {
+  if (typeof SpeechRecognition.available !== 'function' ||
+      !('processLocally' in SpeechRecognition.prototype)) return onlineSpeech;
+
+  const localOptions = (lang) => ({ langs: [lang], processLocally: true });
+  const statuses = await Promise.allSettled(spanishLanguages.map(async (lang) => ({
+    lang, status: await SpeechRecognition.available(localOptions(lang))
+  })));
+  const languages = statuses.flatMap((result) => result.status === 'fulfilled' ? [result.value] : []);
+  const installed = languages.find(({ status }) => status === 'available');
+  if (installed) return { lang: installed.lang, local: true };
+  if (!isCurrentVoiceSession(session) || typeof SpeechRecognition.install !== 'function') return onlineSpeech;
+
+  const downloadable = languages.find(({ status }) => status === 'downloading') ||
+    languages.find(({ status }) => status === 'downloadable');
+  if (!downloadable) return onlineSpeech;
+
+  setVoiceStatus('Descargando el paquete de español para reconocer la voz en esta PC…');
+  try {
+    const ready = await SpeechRecognition.install(localOptions(downloadable.lang));
+    if (ready) return { lang: downloadable.lang, local: true };
+  } catch {
+    // The browser can block downloads or the language pack can be temporarily unavailable.
+  }
+  return onlineSpeech;
+}
+
+function listen(session) {
+  if (!isCurrentVoiceSession(session) || speech.instance) return;
+  const { lang, local } = speech.config;
+  const mode = local ? 'en esta PC' : 'con el servicio de voz del navegador';
+  const recognition = new SpeechRecognition();
+  const used = new Set();
+  let startedAudio = false;
+  recognition.lang = lang;
+  if (local) recognition.processLocally = true;
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 5;
+  if (local && speech.useHints && 'phrases' in recognition && window.SpeechRecognitionPhrase) {
+    try {
+      recognition.phrases = voiceHints.map((phrase) => new window.SpeechRecognitionPhrase(phrase, 5));
+    } catch {
+      speech.useHints = false;
+    }
+  }
+  speech.instance = recognition;
+
+  recognition.onaudiostart = () => {
+    if (speech.instance !== recognition) return;
+    startedAudio = true;
+    speech.startFailures = 0;
+    speech.listening = true;
+    setVoiceStatus('Te escucho ' + mode + '. Decí «salta» o «agachate».');
+  };
+  recognition.onresult = (event) => {
+    if (speech.instance !== recognition) return;
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      if (used.has(i)) continue;
+      const result = event.results[i];
+      const { command, transcript } = matchSpeech(result);
+      if (!command) {
+        if (result.isFinal && transcript) {
+          setVoiceStatus('Entendí «' + transcript.slice(0, 80) + '». También podés decir «arriba» o «abajo».');
+        }
+        continue;
+      }
+      used.add(i);
+      move(command);
+      setVoiceStatus('Escuché «' + transcript.slice(0, 80) + '» · ' + words[command]);
+    }
+    for (const index of used) {
+      if (index >= event.results.length) used.delete(index);
+    }
+  };
+  recognition.onnomatch = () => {
+    if (speech.instance !== recognition) return;
+    setVoiceStatus('Escuché tu voz. Probá decir «salta» o «agachate» por separado.');
+  };
+  recognition.onerror = (event) => {
+    if (speech.instance !== recognition || ['no-speech', 'aborted'].includes(event.error)) return;
+    if (local && speech.useHints && event.error === 'phrases-not-supported') {
+      speech.useHints = false;
+      speech.instance = null;
+      recognition.abort();
+      speech.retry = setTimeout(() => listen(session), 320);
+      return;
+    }
+    if (local && ['service-not-allowed', 'language-not-supported', 'network'].includes(event.error)) {
+      speech.instance = null;
+      speech.listening = false;
+      speech.config = onlineSpeech;
+      recognition.abort();
+      setVoiceStatus('Iniciando el reconocimiento en línea del navegador…');
+      speech.retry = setTimeout(() => listen(session), 320);
+      return;
+    }
+    const networkMessage = navigator.brave?.isBrave
+      ? 'Brave puede limitar el reconocimiento de voz. Probá en Google Chrome o Microsoft Edge; también podés jugar con botones o teclado.'
+      : 'El micrófono puede tener permiso, pero el servicio de voz del navegador no respondió. Intentá activarlo de nuevo.';
+    const message = {
+      'not-allowed': 'Permiso de micrófono bloqueado. Habilitalo desde el navegador o usá los botones.',
+      'service-not-allowed': 'Este navegador no habilitó el reconocimiento de voz. Probá en Google Chrome o Microsoft Edge.',
+      'audio-capture': 'No se encontró un micrófono disponible.',
+      'network': networkMessage,
+      'language-not-supported': 'Este navegador no reconoce la voz en español. Probá en Google Chrome o Microsoft Edge.'
+    }[event.error];
+    stopVoice(message || 'Se interrumpió el reconocimiento de voz. Podés reintentarlo.');
+  };
+  recognition.onend = () => {
+    if (speech.instance !== recognition) return;
+    speech.instance = null;
+    speech.listening = false;
+    if (!startedAudio && ++speech.startFailures >= 3) {
+      stopVoice('El navegador cerró el micrófono antes de escuchar. Probá volver a activarlo en Google Chrome o Microsoft Edge.');
+      return;
+    }
+    setVoiceStatus('Reconectando el micrófono…');
+    speech.retry = setTimeout(() => listen(session), 320);
+  };
+  try {
+    recognition.start();
+  } catch {
+    stopVoice('El navegador no pudo iniciar el micrófono. Probá en Google Chrome o Microsoft Edge.');
+  }
+}
+
+async function enableVoice() {
+  if (speech.wanted) return;
+  if (!SpeechRecognition) {
+    setVoiceStatus('Este navegador no ofrece reconocimiento de voz. Probá en Google Chrome o Microsoft Edge, o usá los botones.');
+    return;
+  }
+  const session = ++speech.session;
+  speech.wanted = true;
+  speech.startFailures = 0;
+  speech.useHints = true;
+  setVoiceStatus('Preparando el reconocimiento de voz…');
+  const config = await chooseSpeechMode(session);
+  if (!isCurrentVoiceSession(session)) return;
+  speech.config = config;
+  setVoiceStatus('Esperando el permiso del micrófono…');
+  listen(session);
+}
+
+mic.addEventListener('click', () => {
+  unlockSound();
+  if (speech.wanted) stopVoice();
+  else {
+    if (!game.started) startGame();
+    enableVoice();
+  }
+});
+window.addEventListener('pagehide', () => {
+  if (speech.wanted) stopVoice();
+  if (sound.context?.state === 'running') sound.context.suspend().catch(() => {});
+});
+
+const commandSpellings = { brinca: 'brincá', agacha: 'agachá', baja: 'bajá' };
+const introCommands = new Intl.ListFormat('es-AR');
+for (const [kind, primary] of [['jump', 'salta'], ['duck', 'agachate']]) {
+  const aliases = [...commandWords[kind]]
+    .filter((word) => word !== primary)
+    .map((word) => '«' + (commandSpellings[word] ?? word) + '»');
+  get('intro-' + kind + '-words').textContent = introCommands.format(aliases);
+}
+get('accept-intro').addEventListener('click', () => intro.close());
+intro.addEventListener('close', () => get('play-voice').focus());
+intro.showModal();
+</script>
+</body>
+</html>

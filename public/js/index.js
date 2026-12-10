@@ -4,13 +4,12 @@ const SECCIONES = [
     { id: "home-projects", archivo: "inicio-proyectos.json", tipo: "proyecto" },
     { id: "home-lab", archivo: "inicio-laboratorio.json", tipo: "laboratorio" },
     { id: "home-posts", archivo: "inicio-publicaciones.json", tipo: "publicacion" },
-    { id: "home-assistance", archivo: "inicio-asistencia.json", tipo: "asistencia" },
 ];
 
 let modal;
 
 function aplicarTema(tema){
-    const valor = tema === "dark" ? "dark" : "light";
+    const valor = tema === "dark" || (tema !== "light" && document.documentElement.dataset.theme === "dark") ? "dark" : "light";
     document.documentElement.dataset.theme = valor;
     const selector = document.getElementById("dark-mode");
     if(selector) selector.checked = valor === "dark";
@@ -36,7 +35,7 @@ async function cargarSeccion(id, archivo, tipo){
 
         const elementos = datos.filter(item => item && item.hide !== true && typeof item.name === "string" && item.name.trim());
         contenedor.replaceChildren();
-        if(!elementos.length && tipo !== "asistencia"){
+        if(!elementos.length){
             $(contenedor).append($("<p>").addClass("content-status").text("Próximamente habrá contenido en esta sección."));
         }
         elementos.forEach(item => contenedor.appendChild(crearTarjeta(item, tipo)));
@@ -47,21 +46,6 @@ async function cargarSeccion(id, archivo, tipo){
 }
 
 function crearTarjeta(item, tipo){
-    if(tipo === "asistencia"){
-        const tarjeta = $("<article>").addClass("hardware service-row");
-        const icono = $("<div>").addClass("hw-icon").append($("<i>").addClass("fa-solid fa-screwdriver-wrench").attr("aria-hidden", "true"));
-        const descripcion = $("<div>").addClass("service-row-description").html(item.description || "");
-        const contenido = $("<div>").append($("<h3>").text(item.name), descripcion);
-        tarjeta.append(icono, contenido);
-        const url = obtenerUrlSegura(item.url);
-        if(url){
-            const enlace = $("<a>").addClass("btn btn-light").attr("href", url.href).text("Más información ");
-            if(url.origin !== window.location.origin) enlace.attr({ target: "_blank", rel: "noopener noreferrer" });
-            tarjeta.append(enlace.append($("<i>").addClass("fa-solid fa-arrow-right").attr("aria-hidden", "true")));
-        }
-        return tarjeta[0];
-    }
-
     const medios = Array.isArray(item.media) ? item.media.filter(medio => medio && ["image", "video"].includes(medio.type) && obtenerUrlSegura(medio.src)) : [];
     if(obtenerUrlSegura(item.image)) medios.unshift({ type: "image", src: item.image, alt: item.imageAlt || item.name });
     const imagen = medios.find(medio => medio.type === "image");
@@ -93,11 +77,27 @@ function crearTarjeta(item, tipo){
 }
 
 function mostrarDetalle(item, tipo){
+    const url = obtenerUrlSegura(item.url);
+    const textoPredeterminado = tipo === "publicacion" ? "Ver publicación" : "Visitar sitio";
+    const textoEnlace = typeof item.linkText === "string" && item.linkText.trim() ? item.linkText.trim() : textoPredeterminado;
+
     modal.show({
         title: "Detalle",
         body: $("#modal-detalle").html(),
         size: "lg",
+        buttons: url ? [{ color: "dark", text: "Abrir enlace", name: "detail-link" }] : null,
         onShow: () => {
+            modal.element.find(".modal-footer").toggleClass("detail-modal-footer", Boolean(url));
+            const boton = modal.element.find(".modal-footer [name='detail-link']");
+            if(boton.length){
+                boton.text(textoEnlace).on("click", () => {
+                    if(url.origin === window.location.origin){
+                        window.location.assign(url.href);
+                    }else{
+                        window.open(url.href, "_blank", "noopener,noreferrer");
+                    }
+                });
+            }
             modal.element.find(".modal-title").text(item.name);
             const cuerpo = modal.element.find(".modal-body");
             const etiqueta = item.category || (tipo === "publicacion" ? [item.source, item.format].filter(Boolean).join(" · ") : "");
@@ -132,14 +132,11 @@ function mostrarDetalle(item, tipo){
                 cuerpo.append(figura);
             });
 
-            const url = obtenerUrlSegura(item.url);
-            if(url){
-                const enlace = $("<a>").addClass("btn btn-dark detail-link").attr("href", url.href).text(tipo === "publicacion" ? "Ver publicación" : "Visitar sitio");
-                if(url.origin !== window.location.origin) enlace.attr({ target: "_blank", rel: "noopener noreferrer" });
-                cuerpo.append(enlace);
-            }
         },
-        onHidden: () => modal.element.find(".modal-body").empty(),
+        onHidden: () => {
+            modal.element.find(".modal-body").empty();
+            modal.element.find(".modal-footer").removeClass("detail-modal-footer");
+        },
     });
 }
 
@@ -147,7 +144,7 @@ function mostrarDetalle(item, tipo){
 try{
     aplicarTema(localStorage.getItem(CLAVE_TEMA));
 }catch(error){
-    aplicarTema("light");
+    aplicarTema(document.documentElement.dataset.theme);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -165,5 +162,5 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 window.addEventListener("storage", event => {
-    if(event.key === CLAVE_TEMA) aplicarTema(event.newValue);
+    if(event.key === CLAVE_TEMA) aplicarTema(event.newValue || document.documentElement.dataset.theme);
 });

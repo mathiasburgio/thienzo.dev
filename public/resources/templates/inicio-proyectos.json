@@ -6,6 +6,7 @@
     "description": "Qué problema resolviste y para quién.",
     "details": "Contá cómo desarrollaste la solución y qué resultado obtuvo.",
     "url": "",
+    "linkText": "Ver proyecto",
     "image": "/resources/media/ejemplo-contenido.svg",
     "imageAlt": "Imagen ilustrativa de ejemplo",
     "media": [
