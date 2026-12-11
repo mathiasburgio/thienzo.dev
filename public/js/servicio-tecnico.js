@@ -39,7 +39,7 @@ function crearServicio(servicio){
 async function cargarServicios(){
     const listado = document.getElementById("service-list");
     try{
-        const respuesta = await fetch("/uploads/data/inicio-asistencia.json", { cache: "no-cache" });
+        const respuesta = await fetch("/uploads/data/asistencia-tecnica.json", { cache: "no-cache" });
         if(!respuesta.ok) throw new Error("No se pudo cargar el listado de servicios.");
         const datos = await respuesta.json();
         if(!Array.isArray(datos)) throw new Error("El archivo de servicios tiene un formato inválido.");

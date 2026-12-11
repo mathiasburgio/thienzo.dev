@@ -19,7 +19,7 @@ const PLANTILLAS = new Set([
     "inicio-proyectos.json",
     "inicio-laboratorio.json",
     "inicio-publicaciones.json",
-    "inicio-asistencia.json",
+    "asistencia-tecnica.json",
 ]);
 const TAMANO_MAXIMO = 1024 * 1024;
 const TAMANO_MAXIMO_IMAGEN = 200 * 1024;

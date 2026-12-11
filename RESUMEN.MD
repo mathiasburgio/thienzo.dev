@@ -44,7 +44,7 @@ Por el momento no habrá cobros desde el sistema.
 
 La página `/archivos` permite descargar y reemplazar los seis JSON que alimentan las secciones de Inicio, el catálogo de hardware y los trabajos del servicio técnico. Las operaciones requieren la contraseña `ARCHIVOS_PASSWORD` y comparten `createLimit(8, 15)` por IP; cuentan tanto las solicitudes exitosas como las fallidas. La subida acepta archivos JSON de hasta 1 MB mediante Multer. El servidor valida el contenido y reemplaza el archivo de forma atómica en `uploads/data/`, que se publica en `/uploads/data/`; `uploads/` está excluido de Git. Los ejemplos descargables se guardan en `public/resources/templates/`.
 
-`inicio-asistencia.json` alimenta exclusivamente el listado de trabajos y tarifas de `/servicio-tecnico`; no se carga en Inicio. Cada elemento admite `name`, `description`, `details` opcional, `price` numérico o `null` (que se muestra como «Consultar»), `priceUnit` opcional y `hide`. Los cambios se reflejan en la página de servicio técnico al volver a cargarla.
+`asistencia-tecnica.json` alimenta exclusivamente el listado de trabajos y tarifas de `/servicio-tecnico`; no se carga en Inicio. Cada elemento admite `name`, `description`, `details` opcional, `price` numérico o `null` (que se muestra como «Consultar»), `priceUnit` opcional y `hide`. Los cambios se reflejan en la página de servicio técnico al volver a cargarla.
 
 Los elementos de esos JSON pueden tener una propiedad booleana `hide`: `true` evita que se muestren en la portada y el catálogo; `false` o la ausencia de la propiedad permiten mostrarlos. La interfaz y la validación de subida usan `hide` sin compatibilidad con la propiedad anterior.
 
