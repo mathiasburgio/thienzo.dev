@@ -263,11 +263,15 @@ async function subirImagen(event){
         actualizarEstado(ESTADO_IMAGEN, "Comprimiendo imagen en este navegador...");
         const comprimida = await imageCompression(archivoOriginal, {
             maxSizeMB: TAMANO_MAXIMO_IMAGEN / (1024 * 1024),
-            maxWidthOrHeight: 1024,
+            fileType: "image/webp",
+            initialQuality: 0.85,
+            maxIteration: 5,
+            alwaysKeepResolution: true,
             useWebWorker: true,
             libURL: new URL("/resources/cdns/browser-image-compression-2.0.2.min.js", location.origin).href,
         });
-        if(comprimida.size > TAMANO_MAXIMO_IMAGEN) throw new Error("La imagen no se pudo reducir a un máximo de 200 KB.");
+        if(comprimida.type !== "image/webp") throw new Error("Este navegador no pudo convertir la imagen a WebP.");
+        if(comprimida.size > TAMANO_MAXIMO_IMAGEN) throw new Error("La imagen supera los 200 KB sin reducir demasiado su calidad. Probá con una imagen de menores dimensiones.");
 
         const extension = EXTENSIONES_IMAGEN.get(comprimida.type || archivoOriginal.type);
         if(!extension) throw new Error("El navegador generó un formato de imagen no admitido.");
