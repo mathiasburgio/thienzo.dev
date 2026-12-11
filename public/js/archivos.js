@@ -22,6 +22,7 @@ const PLANTILLAS = new Set([
     "inicio-asistencia.json",
 ]);
 const TAMANO_MAXIMO = 1024 * 1024;
+const TAMANO_MAXIMO_IMAGEN = 200 * 1024;
 const URL_IMAGENES = "/archivos/imagenes";
 const EXTENSIONES_IMAGEN = new Map([
     ["image/jpeg", "jpg"],
@@ -261,12 +262,12 @@ async function subirImagen(event){
         if(typeof imageCompression !== "function") throw new Error("No se pudo cargar el compresor de imágenes.");
         actualizarEstado(ESTADO_IMAGEN, "Comprimiendo imagen en este navegador...");
         const comprimida = await imageCompression(archivoOriginal, {
-            maxSizeMB: 1,
+            maxSizeMB: TAMANO_MAXIMO_IMAGEN / (1024 * 1024),
             maxWidthOrHeight: 1024,
             useWebWorker: true,
             libURL: new URL("/resources/cdns/browser-image-compression-2.0.2.min.js", location.origin).href,
         });
-        if(comprimida.size > TAMANO_MAXIMO) throw new Error("La imagen no se pudo reducir a un máximo de 1 MB.");
+        if(comprimida.size > TAMANO_MAXIMO_IMAGEN) throw new Error("La imagen no se pudo reducir a un máximo de 200 KB.");
 
         const extension = EXTENSIONES_IMAGEN.get(comprimida.type || archivoOriginal.type);
         if(!extension) throw new Error("El navegador generó un formato de imagen no admitido.");

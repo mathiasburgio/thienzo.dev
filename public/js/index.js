@@ -114,10 +114,10 @@ function mostrarDetalle(item, tipo){
     const textoPredeterminado = tipo === "publicacion" ? "Ver publicación" : "Visitar sitio";
     const textoEnlace = typeof item.linkText === "string" && item.linkText.trim() ? item.linkText.trim() : textoPredeterminado;
     const botones = [];
-    if(url) botones.push({ color: "dark", text: "Abrir enlace", name: "detail-link" });
     if(["producto", "proyecto", "laboratorio"].includes(tipo)){
         botones.push({ color: "whatsapp", text: '<i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Compartir', name: "share-whatsapp" });
     }
+    if(url) botones.push({ color: "dark", text: "Abrir enlace", name: "detail-link" });
 
     modal.show({
         title: "Detalle",

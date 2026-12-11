@@ -25,7 +25,7 @@
 .files-status.error{color:#a12d2d}
 .files-status.success{color:#1d6a46}
 .files-help{margin-top:17px}
-.image-list{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+.image-list{display:grid;grid-template-columns:1fr;gap:8px;max-height:50vh;overflow-y:auto;margin-top:8px}
 .image-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 14px;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .image-item-info{min-width:0}
 .image-item-name{overflow-wrap:anywhere;font-size:13px;font-weight:700}
