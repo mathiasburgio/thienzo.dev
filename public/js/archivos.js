@@ -14,12 +14,12 @@ const ESTADO_IMAGEN = document.getElementById("image-status");
 const LISTA_IMAGENES = document.getElementById("image-list");
 const ESTADO_LISTA_IMAGENES = document.getElementById("image-list-status");
 const PLANTILLAS = new Set([
-    "hardware.json",
-    "inicio-productos.json",
-    "inicio-proyectos.json",
-    "inicio-laboratorio.json",
-    "inicio-publicaciones.json",
-    "asistencia-tecnica.json",
+    "hardware.js",
+    "inicio-productos.js",
+    "inicio-proyectos.js",
+    "inicio-laboratorio.js",
+    "inicio-publicaciones.js",
+    "asistencia-tecnica.js",
 ]);
 const TAMANO_MAXIMO = 1024 * 1024;
 const TAMANO_MAXIMO_IMAGEN = 200 * 1024;
@@ -99,7 +99,7 @@ async function gestionarArchivo(event){
         return;
     }
     if(accion === "subir" && (!INPUT_ARCHIVO.files.length || INPUT_ARCHIVO.files[0].size > TAMANO_MAXIMO)){
-        actualizarEstado(ESTADO, "Seleccioná un archivo JSON de hasta 1 MB.", "error");
+        actualizarEstado(ESTADO, "Seleccioná un archivo JS de hasta 1 MB.", "error");
         return;
     }
 

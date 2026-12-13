@@ -13,9 +13,7 @@ async function cargarCatalogo(){
     const estado = document.getElementById("catalog-status");
 
     try{
-        const respuesta = await fetch("/uploads/data/hardware.json", { cache: "no-cache" });
-        if(!respuesta.ok) throw new Error("No se pudo cargar el catálogo");
-        const datos = await respuesta.json();
+        const { default: datos } = await import("/uploads/data/hardware.js");
         if(!Array.isArray(datos)) throw new Error("Formato de catálogo inválido");
 
         const productos = datos.filter(producto => producto && producto.hide !== true && typeof producto.name === "string" && producto.name.trim());

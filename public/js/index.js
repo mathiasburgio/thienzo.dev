@@ -1,10 +1,10 @@
 const CLAVE_TEMA = "thienzo-theme";
 const DOMINIO_PUBLICO = "https://thienzo.dev";
 const SECCIONES = [
-    { id: "home-products", archivo: "inicio-productos.json", tipo: "producto" },
-    { id: "home-projects", archivo: "inicio-proyectos.json", tipo: "proyecto" },
-    { id: "home-lab", archivo: "inicio-laboratorio.json", tipo: "laboratorio" },
-    { id: "home-posts", archivo: "inicio-publicaciones.json", tipo: "publicacion" },
+    { id: "home-products", archivo: "inicio-productos.js", tipo: "producto" },
+    { id: "home-projects", archivo: "inicio-proyectos.js", tipo: "proyecto" },
+    { id: "home-lab", archivo: "inicio-laboratorio.js", tipo: "laboratorio" },
+    { id: "home-posts", archivo: "inicio-publicaciones.js", tipo: "publicacion" },
 ];
 
 let modal;
@@ -60,9 +60,7 @@ function crearUrlCompartida(tipo, item){
 async function cargarSeccion(id, archivo, tipo){
     const contenedor = document.getElementById(id);
     try{
-        const respuesta = await fetch("/uploads/data/" + archivo, { cache: "no-cache" });
-        if(!respuesta.ok) throw new Error("No se pudo cargar la sección");
-        const datos = await respuesta.json();
+        const { default: datos } = await import("/uploads/data/" + archivo);
         if(!Array.isArray(datos)) throw new Error("Formato de sección inválido");
 
         const elementos = datos.filter(item => item && item.hide !== true && typeof item.name === "string" && item.name.trim());
