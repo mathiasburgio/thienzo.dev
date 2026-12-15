@@ -60,7 +60,7 @@ Los elementos con una URL pueden personalizar el texto del enlace final mediante
 
 Los enlaces de detalle del Inicio, incluidos productos, proyectos, laboratorio y publicaciones, se abren en una pestaña nueva para mantener abierta la página principal.
 
-En los modales de Inicio, las galerías con varios elementos se muestran en un carrusel Bootstrap con flechas y puntos de navegación debajo. En productos, proyectos y laboratorio, los detalles aparecen debajo de la galería o del medio individual. Las galerías de fotos de esas secciones empiezan a avanzar solas luego de una breve pausa al abrir el modal. Al moverlas manualmente, se detiene el avance automático durante ese modal. Si hay videos o el dispositivo pide reducir el movimiento, el avance es manual.
+En los modales de Inicio, las galerías con varios elementos se muestran en un carrusel Bootstrap con flechas y puntos de navegación debajo. Las leyendas reservan siempre dos líneas y se truncan con puntos suspensivos cuando son más largas. En productos, proyectos y laboratorio, los detalles aparecen debajo de la galería o del medio individual. Las galerías de fotos de esas secciones empiezan a avanzar solas luego de una breve pausa al abrir el modal. Al moverlas manualmente, se detiene el avance automático durante ese modal. Si hay videos o el dispositivo pide reducir el movimiento, el avance es manual.
 
 Los modales de productos, proyectos y laboratorio permiten compartir por WhatsApp. El enlace usa `https://thienzo.dev/?share=<tipo>&item=<slug>`; al abrirlo, Inicio carga el archivo de la sección y muestra directamente el detalle correspondiente. No hace falta URL propia del producto para compartirlo.
 

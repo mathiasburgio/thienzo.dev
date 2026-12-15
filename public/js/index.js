@@ -209,7 +209,7 @@ function mostrarDetalle(item, tipo){
                     figura.append(contenido);
                     cuerpo.append(figura);
                 }
-                if(medio.caption) figura.append($("<figcaption>").html(medio.caption));
+                figura.append($("<figcaption>").html(medio.caption || ""));
             });
 
             if(carrusel){
