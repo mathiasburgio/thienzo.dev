@@ -3,6 +3,8 @@ export default [
     "hide": false,
     "name": ``,
     "category": `3D`,
+    "yearStart": null,
+    "yearEnd": null,
     "description": `Qué estás probando y para qué.`,
     "details": `Contá cómo surgió la idea y en qué consiste el experimento.`,
     "status": `En progreso`,

@@ -3,6 +3,8 @@ export default [
     "hide": false,
     "name": ``,
     "category": `Software a medida`,
+    "yearStart": null,
+    "yearEnd": null,
     "description": `Qué problema resolviste y para quién.`,
     "details": `Contá cómo desarrollaste la solución y qué resultado obtuvo.`,
     "url": ``,

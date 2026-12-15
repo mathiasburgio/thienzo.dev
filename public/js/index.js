@@ -32,6 +32,13 @@ function obtenerTextoPlano(valor){
     return elemento.textContent.trim();
 }
 
+function obtenerPeriodo(item){
+    if(!Number.isInteger(item.yearStart)) return "";
+    if(item.yearEnd === undefined || item.yearEnd === null || item.yearEnd === "") return `${item.yearStart}–actualidad`;
+    if(!Number.isInteger(item.yearEnd) || item.yearEnd < item.yearStart) return "";
+    return item.yearEnd === item.yearStart ? `${item.yearStart}` : `${item.yearStart}–${item.yearEnd}`;
+}
+
 function generarSlug(valor){
     return obtenerTextoPlano(valor)
         .normalize("NFD")
@@ -92,7 +99,9 @@ function crearTarjeta(item, tipo){
     if(tieneVideo) portada.append($("<span>").addClass("showcase-play").attr("aria-hidden", "true").append($("<i>").addClass("fa-solid fa-play")));
 
     const contenido = $("<div>").addClass("showcase-body");
-    const etiqueta = tipo === "publicacion" ? [item.source, item.format].filter(Boolean).join(" · ") : item.category;
+    const periodo = ["proyecto", "laboratorio"].includes(tipo) ? obtenerPeriodo(item) : "";
+    const categoria = tipo === "publicacion" ? [item.source, item.format].filter(Boolean).join(" · ") : item.category;
+    const etiqueta = [categoria, periodo].filter(Boolean).join(" · ");
     if(etiqueta) contenido.append($("<span>").addClass("tag").html(etiqueta));
     contenido.append(
         $("<h3>").html(item.name),
@@ -112,11 +121,20 @@ function mostrarDetalle(item, tipo){
     const textoPredeterminado = tipo === "publicacion" ? "Ver publicación" : "Visitar sitio";
     const textoEnlace = typeof item.linkText === "string" && item.linkText.trim() ? item.linkText.trim() : textoPredeterminado;
     const botones = [];
-    if(["producto", "proyecto", "laboratorio"].includes(tipo)){
+    const esFicha = ["producto", "proyecto", "laboratorio"].includes(tipo);
+    if(esFicha){
         botones.push({ color: "whatsapp", text: '<i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Compartir', name: "share-whatsapp" });
     }
     if(url) botones.push({ color: "dark", text: "Abrir enlace", name: "detail-link" });
 
+    let carruselBootstrap;
+    let debeAvanzar = false;
+    let inicioAvanceAutomatico;
+    const detenerAvanceAutomatico = () => {
+        debeAvanzar = false;
+        clearTimeout(inicioAvanceAutomatico);
+        carruselBootstrap?.pause();
+    };
     modal.show({
         title: "Detalle",
         body: $("#modal-detalle").html(),
@@ -147,10 +165,13 @@ function mostrarDetalle(item, tipo){
             }
             modal.element.find(".modal-title").html(item.name);
             const cuerpo = modal.element.find(".modal-body");
-            const etiqueta = item.category || (tipo === "publicacion" ? [item.source, item.format].filter(Boolean).join(" · ") : "");
+            const periodo = ["proyecto", "laboratorio"].includes(tipo) ? obtenerPeriodo(item) : "";
+            const categoria = item.category || (tipo === "publicacion" ? [item.source, item.format].filter(Boolean).join(" · ") : "");
+            const etiqueta = [categoria, periodo].filter(Boolean).join(" · ");
             if(etiqueta) cuerpo.append($("<p>").addClass("eyebrow").html(etiqueta));
             if(item.description) cuerpo.append($("<div>").addClass("detail-description").html(item.description));
-            if(item.details) cuerpo.append($("<div>").addClass("detail-extra").html(item.details));
+            const detalle = item.details ? $("<div>").addClass("detail-extra").html(item.details) : null;
+            if(detalle && !esFicha) cuerpo.append(detalle);
             if(item.status) cuerpo.append($("<p>").addClass("detail-status").html(item.status));
 
             const medios = Array.isArray(item.media) ? item.media.filter(medio => medio && ["image", "video"].includes(medio.type) && obtenerUrlSegura(medio.src)) : [];
@@ -161,7 +182,6 @@ function mostrarDetalle(item, tipo){
                 ? $("<div>").attr({ id: idCarrusel, role: "region", "aria-label": "Galería multimedia" }).addClass("carousel slide detail-carousel")
                 : null;
             const diapositivas = usarCarrusel ? $("<div>").addClass("carousel-inner") : null;
-            if(carrusel) carrusel.append(diapositivas);
 
             medios.forEach((medio, indice) => {
                 const url = obtenerUrlSegura(medio.src);
@@ -199,13 +219,56 @@ function mostrarDetalle(item, tipo){
                 const siguiente = $("<button>").attr({ type: "button", "data-bs-target": "#" + idCarrusel, "data-bs-slide": "next", "aria-label": "Siguiente" })
                     .addClass("carousel-control-next")
                     .append($("<span>").addClass("carousel-control-next-icon").attr("aria-hidden", "true"), $("<span>").addClass("visually-hidden").text("Siguiente"));
-                carrusel.append(anterior, siguiente);
+                const panel = $("<div>").addClass("detail-carousel-slides").append(diapositivas, anterior, siguiente);
+                const indicadores = $("<div>").addClass("carousel-indicators");
+                medios.forEach((medio, indice) => {
+                    const punto = $("<button>").attr({
+                        type: "button",
+                        "data-bs-target": "#" + idCarrusel,
+                        "data-bs-slide-to": indice,
+                        "aria-label": `Mostrar ${medio.type === "image" ? "foto" : "video"} ${indice + 1}`,
+                    });
+                    if(indice === 0) punto.addClass("active").attr("aria-current", "true");
+                    indicadores.append(punto);
+                });
+                const controles = $("<div>").addClass("detail-carousel-controls").append(indicadores);
+
+                if(esFicha && medios.every(medio => medio.type === "image") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+                    debeAvanzar = true;
+                }
+
+                carrusel.append(panel, controles);
                 cuerpo.append(carrusel);
+                carruselBootstrap = new bootstrap.Carousel(carrusel[0], { interval: 4000, pause: false });
+                carrusel.on("click", "[data-bs-slide], [data-bs-slide-to]", detenerAvanceAutomatico);
+                carrusel.on("pointerdown", detenerAvanceAutomatico);
+                carrusel.on("keydown", event => {
+                    if(["ArrowLeft", "ArrowRight"].includes(event.key)) detenerAvanceAutomatico();
+                });
             }
 
+            if(detalle && esFicha) cuerpo.append(detalle);
+        },
+        onShown: () => {
+            if(debeAvanzar) inicioAvanceAutomatico = setTimeout(() => carruselBootstrap?.cycle(), 1500);
+        },
+        onHide: () => {
+            clearTimeout(inicioAvanceAutomatico);
+            carruselBootstrap?.pause();
         },
         onHidden: () => {
-            modal.element.find(".modal-body").empty();
+            const cuerpo = modal.element.find(".modal-body");
+            if(carruselBootstrap){
+                carruselBootstrap.pause();
+                const galeria = cuerpo.find(".detail-carousel");
+                // Bootstrap puede estar terminando una transición cuando se cierra el modal.
+                if(galeria.find(".carousel-item-next, .carousel-item-prev").length){
+                    galeria[0].addEventListener("slid.bs.carousel", () => carruselBootstrap.dispose(), { once: true });
+                }else{
+                    carruselBootstrap.dispose();
+                }
+            }
+            cuerpo.empty();
             modal.element.find(".modal-footer").removeClass("detail-modal-footer");
         },
     });

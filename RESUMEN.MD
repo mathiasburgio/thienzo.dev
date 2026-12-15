@@ -48,6 +48,8 @@ La página `/archivos` permite descargar y reemplazar los seis archivos JavaScri
 
 Los elementos de esos archivos pueden tener una propiedad booleana `hide`: `true` evita que se muestren en la portada y el catálogo; `false` o la ausencia de la propiedad permiten mostrarlos. La interfaz usa `hide` sin compatibilidad con la propiedad anterior.
 
+Los elementos de `inicio-proyectos.js` e `inicio-laboratorio.js` pueden tener `yearStart` y `yearEnd`, que deben ser años enteros. Si ambos valores son iguales, se muestra un año puntual; si son distintos, se muestra el período; si `yearEnd` se omite o es `null`, se muestra como período en curso (`yearStart–actualidad`). Sin un `yearStart` válido no se muestra ningún año. Las fechas aparecen junto a la categoría en las tarjetas y los detalles. Los productos no muestran años.
+
 El panel `/archivos` también permite administrar imágenes públicas: subir archivos JPEG, PNG y WebP, renombrarlos, eliminarlos y copiar su URL. La página convierte las nuevas imágenes a WebP en el navegador con browser-image-compression 2.0.2, intenta conservar sus dimensiones y limita el peso final a 200 KB. Si no alcanza ese peso con la calidad configurada, avisa antes de subir; la API limita el archivo a 1 MB y verifica extensión, MIME y firma binaria. La contraseña global del panel se envía en el encabezado `X-Archivos-Password` y aplica tanto a los archivos de contenido como a las imágenes. Las imágenes se guardan en `uploads/images/`, directorio que se crea al primer envío, y se sirven desde `/uploads/images/`. Cada acción de imagen tiene un límite de 20 solicitudes por IP cada 15 minutos; se cuentan éxitos y fallos. Las imágenes de portada de las tarjetas de productos, proyectos, laboratorio, publicaciones y hardware usan una relación 16:9; se recomienda prepararlas en 1024 × 576 px. En Hardware, la foto del producto se muestra completa sobre un fondo neutro dentro del marco 16:9.
 
 Cada objeto de `hardware.js` admite `position`, un número que ordena el catálogo de menor a mayor. Si falta, se usa `100`; productos con el mismo valor conservan su orden en el archivo.
@@ -58,7 +60,7 @@ Los elementos con una URL pueden personalizar el texto del enlace final mediante
 
 Los enlaces de detalle del Inicio, incluidos productos, proyectos, laboratorio y publicaciones, se abren en una pestaña nueva para mantener abierta la página principal.
 
-En los modales de Inicio, los contenidos con más de un elemento multimedia se muestran en un carrusel Bootstrap con controles manuales; si hay un solo elemento, se conserva la presentación individual.
+En los modales de Inicio, las galerías con varios elementos se muestran en un carrusel Bootstrap con flechas y puntos de navegación debajo. En productos, proyectos y laboratorio, los detalles aparecen debajo de la galería o del medio individual. Las galerías de fotos de esas secciones empiezan a avanzar solas luego de una breve pausa al abrir el modal. Al moverlas manualmente, se detiene el avance automático durante ese modal. Si hay videos o el dispositivo pide reducir el movimiento, el avance es manual.
 
 Los modales de productos, proyectos y laboratorio permiten compartir por WhatsApp. El enlace usa `https://thienzo.dev/?share=<tipo>&item=<slug>`; al abrirlo, Inicio carga el archivo de la sección y muestra directamente el detalle correspondiente. No hace falta URL propia del producto para compartirlo.
 
