@@ -671,7 +671,7 @@ porId("agregar-linea").addEventListener("click", () => {
     const fila = agregarLinea({ tipo: "manual", detalle: "", cantidad: 1, unidad: "un.", precio: "" });
     cambiosPresupuesto = true;
     actualizarTotal();
-    fila.querySelector("textarea").focus();
+    fila.querySelector('[data-campo="detalle"]').focus();
 });
 porId("seleccionar-items").addEventListener("click", () => {
     seleccion = new Set(Array.from(LINEAS.children, fila => fila.dataset.origen).filter(Boolean));

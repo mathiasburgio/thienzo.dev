@@ -7,6 +7,7 @@
     <meta name="description" content="Armá presupuestos, compartilos por WhatsApp y guardá el historial en tu navegador.">
     <title>Presupuestador | Thienzo.dev</title>
     <link rel="icon" href="/resources/media/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <script src="/js/tema.js"></script>
     <link rel="stylesheet" href="/css/index.css">
     <link rel="stylesheet" href="/css/presupuestador.css">
@@ -98,7 +99,7 @@
                                     <th scope="col">Unidad</th>
                                     <th scope="col">Precio unitario</th>
                                     <th scope="col">Subtotal</th>
-                                    <th scope="col"><span class="sr-only">Acciones</span></th>
+                                    <th scope="col" aria-label="Acciones"></th>
                                 </tr>
                             </thead>
                             <tbody id="lineas-presupuesto"></tbody>
@@ -112,13 +113,16 @@
                     <div class="budget-share">
                         <div class="budget-actions">
                             <button type="button" class="btn budget-whatsapp" id="enviar-presupuesto">
-                                <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
-                                    <path d="M12 2a10 10 0 0 0-8.7 15L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.4-1.3l-.3-.2-2.8.8.7-2.7-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.4-.7-1.6-.8-.3-.1-.4-.1-.6.2l-.7.8c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.3.2-.4.6-1 .1-.2.1-.3 0-.5l-.7-1.7c-.2-.4-.4-.4-.6-.4H8.6c-.2 0-.4.1-.6.3-.2.3-.8.8-.8 2 0 1.1.8 2.2 1 2.4.1.2 1.6 2.6 4 3.6 2.6 1.1 3.1.9 3.7.8.6-.1 1.4-.5 1.6-1 .2-.6.2-1 .1-1.1l-1.1-.8z"/>
-                                </svg>
-                                Enviar presupuesto por WhatsApp
+                                <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                                Enviar presupuesto
                             </button>
-                            <button type="button" class="btn btn-light" id="copiar-presupuesto">Copiar presupuesto</button>
-                            <button type="button" class="btn btn-light" id="generar-pdf">Generar constancia de trabajo en PDF</button>
+                            <button type="button" class="btn btn-light budget-icon-only" id="copiar-presupuesto" aria-label="Copiar presupuesto" title="Copiar presupuesto">
+                                <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" class="btn btn-light" id="generar-pdf" aria-label="Emitir ticket final" title="Emitir ticket final">
+                                <i class="fa-regular fa-file-pdf" aria-hidden="true"></i>
+                                Emitir ticket final
+                            </button>
                         </div>
                     </div>
                 </section>
@@ -240,14 +244,14 @@
 
     <template id="plantilla-linea">
         <tr class="budget-line">
-            <td><textarea data-campo="detalle" rows="1" maxlength="400" required aria-label="Detalle"></textarea></td>
+            <td><input type="text" data-campo="detalle" maxlength="400" required aria-label="Detalle"></td>
             <td><input type="number" data-campo="cantidad" min="0.001" max="999999" step="0.001" required aria-label="Cantidad"></td>
             <td><input data-campo="unidad" maxlength="24" required aria-label="Unidad"></td>
             <td><input type="number" data-campo="precio" min="0" max="999999999" step="0.01" required aria-label="Precio unitario"></td>
             <td><input type="text" data-subtotal readonly aria-label="Subtotal"></td>
             <td>
                 <button type="button" class="budget-icon-button budget-remove" data-quitar aria-label="Quitar ítem del presupuesto" title="Quitar ítem">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2m4 0-1 14H6L5 6m5 4v6m4-6v6"/></svg>
+                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                 </button>
             </td>
         </tr>
