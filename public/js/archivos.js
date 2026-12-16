@@ -20,6 +20,7 @@ const PLANTILLAS = new Set([
     "inicio-laboratorio.js",
     "inicio-publicaciones.js",
     "asistencia-tecnica.js",
+    "enlaces-descarga.js",
 ]);
 const TAMANO_MAXIMO = 1024 * 1024;
 const TAMANO_MAXIMO_IMAGEN = 200 * 1024;

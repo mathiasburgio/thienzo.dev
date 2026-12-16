@@ -42,7 +42,7 @@ Por el momento no habrá cobros desde el sistema.
 
 ## Subidas y almacenamiento de archivos
 
-La página `/archivos` permite descargar y reemplazar los seis archivos JavaScript que alimentan las secciones de Inicio, el catálogo de hardware y los trabajos del servicio técnico. Cada archivo exporta su lista con `export default` y admite textos entre acentos graves, incluso en varias líneas. Las operaciones requieren la contraseña `ARCHIVOS_PASSWORD` y comparten `createLimit(8, 15)` por IP; cuentan tanto las solicitudes exitosas como las fallidas. La subida acepta archivos JS de hasta 1 MB mediante Multer y los reemplaza de forma atómica en `uploads/data/`, que se publica en `/uploads/data/`; `uploads/` está excluido de Git. El navegador importa y ejecuta los archivos sin validar su sintaxis o contenido al subirlos. Los ejemplos descargables se guardan en `public/resources/templates/`.
+La página `/archivos` permite descargar y reemplazar los archivos JavaScript que alimentan las secciones de Inicio, el catálogo de hardware y los trabajos del servicio técnico. Cada archivo exporta su lista con `export default` y admite textos entre acentos graves, incluso en varias líneas. Las operaciones requieren la contraseña `ARCHIVOS_PASSWORD` y comparten `createLimit(8, 15)` por IP; cuentan tanto las solicitudes exitosas como las fallidas. La subida acepta archivos JS de hasta 1 MB mediante Multer y los reemplaza de forma atómica en `uploads/data/`, que se publica en `/uploads/data/`; `uploads/` está excluido de Git. El navegador importa y ejecuta los archivos sin validar su sintaxis o contenido al subirlos. Los ejemplos descargables se guardan en `public/resources/templates/`.
 
 `asistencia-tecnica.js` alimenta exclusivamente el listado de trabajos y tarifas de `/servicio-tecnico`; no se carga en Inicio. Cada elemento admite `name`, `description`, `details` opcional, `price` numérico o `null` (que se muestra como «Consultar»), `priceUnit` opcional y `hide`. Los cambios se reflejan en la página de servicio técnico al volver a cargarla.
 
@@ -67,6 +67,8 @@ Los modales de productos, proyectos y laboratorio permiten compartir por WhatsAp
 En esos modales, «Compartir» aparece primero y el enlace de destino queda a la derecha como acción principal.
 
 En La ranita saltarina, el modal inicial avisa que los comandos por micrófono se probaron en Google Chrome y Microsoft Edge, que pueden no estar disponibles en otros navegadores y que también se puede jugar con botones o teclado. Los controles permanecen visibles.
+
+La página `/descargas` muestra los enlaces de `enlaces-descarga.js`, administrado desde `/archivos` como los demás archivos de contenido. Cada elemento admite `name`, `description`, `url` y `hide`; solo se muestran enlaces HTTP o HTTPS, y `hide: true` los oculta. La plantilla está en `public/resources/templates/` y debe subirse desde `/archivos` en cada instalación.
 
 ## Estrategia de pruebas
 

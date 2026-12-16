@@ -64,6 +64,11 @@ app.get("/servicio-tecnico", (req, res) => {
     res.sendFile(path.join(__dirname, "public/views/html/servicio-tecnico.html"));
 });
 
+//descargas
+app.get("/descargas", (req, res) => {
+    res.sendFile(path.join(__dirname, "public/views/html/descargas.html"));
+});
+
 //manejo de 404
 app.use((req, res, next) => {
     //res.status(404).send("Error 404 - Recurso no encontrado");
