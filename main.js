@@ -40,6 +40,7 @@ app.use("/css", express.static(path.join(__dirname, "public/css")));
 app.use('/resources', express.static(path.join(__dirname, 'public/resources')));
 app.use('/js', express.static(path.join(__dirname, 'public/js')));
 app.use('/html', express.static(path.join(__dirname, 'public/views/html')));
+app.use('/printables', express.static(path.join(__dirname, 'public/views/printables')));
 app.use('/uploads/data', express.static(path.join(__dirname, 'uploads/data')));
 app.use('/uploads/images', express.static(path.join(__dirname, 'uploads/images')));
 app.use('/mi-laboratorio', express.static(path.join(__dirname, 'mi-laboratorio')));
@@ -67,6 +68,11 @@ app.get("/servicio-tecnico", (req, res) => {
 //descargas
 app.get("/descargas", (req, res) => {
     res.sendFile(path.join(__dirname, "public/views/html/descargas.html"));
+});
+
+//presupuestador
+app.get("/presupuestador", (req, res) => {
+    res.sendFile(path.join(__dirname, "public/views/html/presupuestador.html"));
 });
 
 //manejo de 404

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f9fb">
+    <meta name="description" content="Armá presupuestos, compartilos por WhatsApp y guardá el historial en tu navegador.">
+    <title>Presupuestador | Thienzo.dev</title>
+    <link rel="icon" href="/resources/media/favicon.svg" type="image/svg+xml">
+    <script src="/js/tema.js"></script>
+    <link rel="stylesheet" href="/css/index.css">
+    <link rel="stylesheet" href="/css/presupuestador.css">
+    <script src="/resources/cdns/jquery-3.7.1.min.js" defer></script>
+    <script src="/resources/cdns/browser-image-compression-2.0.2.min.js" defer></script>
+    <script src="/resources/cdns/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <script src="/resources/impresor.js" defer></script>
+    <script src="/js/presupuestador.js" type="module"></script>
+</head>
+<body>
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <header class="header budget-site-header">
+        <div class="wrap nav">
+            <a class="brand" href="/" aria-label="Thienzo.dev, inicio">thienzo<span>.</span>dev</a>
+            <div class="budget-header-actions">
+                <a class="btn btn-light btn-small budget-home-link" href="/" aria-label="Volver a Thienzo.dev"><span aria-hidden="true">←</span><span><span class="budget-home-prefix">Volver a </span>Thienzo.dev</span></a>
+                <div class="theme-control">
+                    <input class="theme-toggle" type="checkbox" id="dark-mode" aria-label="Modo oscuro" data-tema-manual>
+                    <label class="theme-switch" for="dark-mode" title="Cambiar entre modo claro y oscuro"><span aria-hidden="true">☀</span><span aria-hidden="true">☾</span></label>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main class="wrap budget-page" id="main">
+        <header class="budget-heading">
+            <h1>Presupuestador</h1>
+            <div class="budget-actions">
+                <button type="button" class="btn btn-light" id="descargar-configuracion">Descargar mis datos</button>
+                <button type="button" class="btn btn-light" id="cargar-configuracion">Cargar mis datos</button>
+                <input type="file" accept=".json,application/json" id="archivo-configuracion" hidden>
+            </div>
+        </header>
+        <nav class="budget-nav" aria-label="Secciones del presupuestador">
+            <button type="button" data-panel="presupuesto" aria-current="true">Presupuesto</button>
+            <button type="button" data-panel="historial">Historial</button>
+            <button type="button" data-panel="catalogo">Catálogo</button>
+            <button type="button" data-panel="negocio">Mi negocio</button>
+        </nav>
+        <noscript>Activá JavaScript para usar el presupuestador.</noscript>
+
+        <section id="panel-presupuesto" aria-labelledby="titulo-presupuesto">
+            <form id="form-presupuesto">
+                <section class="budget-card">
+                    <div class="budget-section-heading">
+                        <h2 id="titulo-presupuesto">Nuevo presupuesto</h2>
+                        <button type="button" class="btn btn-light btn-small" id="nuevo-presupuesto">Nuevo presupuesto</button>
+                    </div>
+                    <div class="budget-fields">
+                        <label>N.º de presupuesto <input name="numero" maxlength="30" required></label>
+                        <label>Estado
+                            <select name="estado">
+                                <option value="presupuestado">Presupuestado</option>
+                                <option value="aprobado">Aprobado</option>
+                                <option value="finalizado">Finalizado</option>
+                            </select>
+                        </label>
+                        <label>Cliente <input name="cliente" maxlength="150"></label>
+                        <label>WhatsApp del cliente
+                            <span class="budget-phone-group">
+                                <span class="budget-phone-prefix" aria-hidden="true">+54 9</span>
+                        <input name="telefono" type="tel" inputmode="numeric" placeholder="2227 123456" maxlength="30" aria-label="WhatsApp del cliente, sin el prefijo +54 9">
+                            </span>
+                        </label>
+                        <label>Dirección del cliente <input name="direccion" maxlength="200"></label>
+                        <label>Plazo de entrega o atención
+                            <select name="plazo">
+                                <option value="coordinar">A coordinar</option>
+                                <option value="inmediata">Inmediata</option>
+                            </select>
+                        </label>
+                    </div>
+                </section>
+
+                <section class="budget-card" aria-labelledby="titulo-items">
+                    <div class="budget-section-heading">
+                        <h2 id="titulo-items">Detalle del presupuesto</h2>
+                        <div class="budget-actions">
+                            <button type="button" class="btn btn-light btn-small" id="seleccionar-items">Elegir del catálogo</button>
+                            <button type="button" class="btn btn-light btn-small" id="agregar-linea">Agregar ítem</button>
+                        </div>
+                    </div>
+                    <p class="budget-empty" id="sin-lineas">Elegí productos, servicios o adicionales del catálogo, o agregá un ítem manual.</p>
+                    <div class="budget-line-table-wrap" id="tabla-lineas" hidden>
+                        <table class="budget-line-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Detalle</th>
+                                    <th scope="col">Cantidad</th>
+                                    <th scope="col">Unidad</th>
+                                    <th scope="col">Precio unitario</th>
+                                    <th scope="col">Subtotal</th>
+                                    <th scope="col"><span class="sr-only">Acciones</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="lineas-presupuesto"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="budget-card budget-checkout" aria-label="Total y acciones">
+                    <div class="budget-total"><span>Total en pesos argentinos</span><output id="total-presupuesto">$ 0,00</output></div>
+                    <button type="submit" class="btn btn-dark">Guardar presupuesto</button>
+                    <div class="budget-share">
+                        <div class="budget-actions">
+                            <button type="button" class="btn budget-whatsapp" id="enviar-presupuesto">
+                                <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+                                    <path d="M12 2a10 10 0 0 0-8.7 15L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.4-1.3l-.3-.2-2.8.8.7-2.7-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.4-.7-1.6-.8-.3-.1-.4-.1-.6.2l-.7.8c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.3.2-.4.6-1 .1-.2.1-.3 0-.5l-.7-1.7c-.2-.4-.4-.4-.6-.4H8.6c-.2 0-.4.1-.6.3-.2.3-.8.8-.8 2 0 1.1.8 2.2 1 2.4.1.2 1.6 2.6 4 3.6 2.6 1.1 3.1.9 3.7.8.6-.1 1.4-.5 1.6-1 .2-.6.2-1 .1-1.1l-1.1-.8z"/>
+                                </svg>
+                                Enviar presupuesto por WhatsApp
+                            </button>
+                            <button type="button" class="btn btn-light" id="copiar-presupuesto">Copiar presupuesto</button>
+                            <button type="button" class="btn btn-light" id="generar-pdf">Generar constancia de trabajo en PDF</button>
+                        </div>
+                    </div>
+                </section>
+            </form>
+        </section>
+
+        <section class="budget-card" id="panel-historial" aria-labelledby="titulo-historial" hidden>
+            <div class="budget-section-heading">
+                <h2 id="titulo-historial">Historial</h2>
+                <label class="budget-search">Buscar <input type="search" id="buscar-historial" placeholder="Cliente, presupuesto o trabajo"></label>
+            </div>
+            <div id="lista-historial"></div>
+        </section>
+
+        <section class="budget-card" id="panel-catalogo" aria-labelledby="titulo-catalogo" hidden>
+            <div class="budget-section-heading">
+                <h2 id="titulo-catalogo">Catálogo</h2>
+                <button type="button" class="btn btn-dark" id="nuevo-item">Nuevo ítem</button>
+            </div>
+            <div id="lista-catalogo"></div>
+        </section>
+
+        <section class="budget-card" id="panel-negocio" aria-labelledby="titulo-negocio" hidden>
+            <h2 id="titulo-negocio">Mi negocio</h2>
+            <form id="form-perfil">
+                <div class="budget-logo">
+                    <div class="budget-logo-preview"><img id="logo-negocio" alt="Logo del negocio" hidden><span id="sin-logo">Sin logo</span></div>
+                    <div class="budget-logo-controls">
+                        <label for="archivo-logo">Logo de tu negocio</label>
+                        <div class="budget-logo-input-row">
+                            <input id="archivo-logo" type="file" accept="image/jpeg,image/png,image/webp">
+                            <button type="button" class="btn btn-light btn-small" id="quitar-logo" hidden>Quitar logo</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="budget-fields">
+                    <label>Responsable <input name="responsable" maxlength="150" autocomplete="name"></label>
+                    <label>Empresa <input name="empresa" maxlength="150" autocomplete="organization"></label>
+                    <label>Dirección <input name="direccion" maxlength="200" autocomplete="street-address"></label>
+                    <label>Teléfono / WhatsApp
+                        <span class="budget-phone-group">
+                            <span class="budget-phone-prefix" aria-hidden="true">+54 9</span>
+                            <input name="telefono" type="tel" inputmode="numeric" maxlength="30" autocomplete="tel" placeholder="2227 123456" aria-label="Teléfono del negocio, sin el prefijo +54 9">
+                        </span>
+                    </label>
+                    <label>Página web o red social <input name="web" maxlength="250" placeholder="https://…"></label>
+                    <div class="budget-bank-details">
+                        <label>Alias de transferencia <input name="alias" maxlength="100"></label>
+                        <label>Titular de la cuenta <input name="titular" maxlength="150"></label>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-dark">Guardar datos del negocio</button>
+            </form>
+        </section>
+    </main>
+    <footer class="budget-footer">
+        <p>Creado por Mathias Burgio · Thienzo.dev</p>
+        <p>Los datos de tu comercio, catálogo y presupuestos se guardan únicamente en este navegador. No se almacenan en los servidores de Thienzo.dev.</p>
+    </footer>
+
+    <dialog class="contact-dialog budget-dialog" id="bienvenida" aria-labelledby="titulo-bienvenida" aria-describedby="privacidad-bienvenida">
+        <h2 id="titulo-bienvenida">Tus datos quedan en este navegador</h2>
+        <p id="privacidad-bienvenida">El logo, los datos de tu negocio, el catálogo y los presupuestos se guardan en este navegador. Thienzo.dev no recibe ni almacena esa información.</p>
+        <p>Usá <strong>Descargar mis datos</strong> para guardar una copia. Para recuperar tus datos o seguir en otra computadora o navegador, abrí el presupuestador y elegí <strong>Cargar mis datos</strong> con ese archivo.</p>
+        <p class="budget-hint">Si borrás los datos del navegador, podés recuperarlos desde tu última copia.</p>
+        <div class="budget-actions">
+            <button type="button" class="btn btn-light" id="cargar-desde-bienvenida">Cargar mis datos</button>
+            <button type="button" class="btn btn-dark" id="empezar" autofocus>Empezar</button>
+            <input type="file" accept=".json,application/json" id="archivo-bienvenida" hidden>
+        </div>
+    </dialog>
+
+    <dialog class="contact-dialog budget-dialog" id="editor-item" aria-labelledby="titulo-editor-item">
+        <form id="form-item">
+            <h2 id="titulo-editor-item">Nuevo ítem</h2>
+            <div class="budget-fields">
+                <label>Tipo
+                    <select name="tipo">
+                        <option value="producto">Producto</option>
+                        <option value="servicio">Servicio</option>
+                        <option value="adicional">Adicional</option>
+                    </select>
+                </label>
+                <label class="budget-wide">Detalle <textarea name="detalle" rows="2" maxlength="400" required></textarea></label>
+                <label class="budget-commercial-field" data-comercial>Costo <input name="costo" type="number" min="0" max="999999999" step="0.01" value="0" required></label>
+                <label class="budget-commercial-field" data-comercial>Margen sobre costo (%) <input name="margen" type="number" min="0" max="999999" step="0.01" value="0" required></label>
+                <label class="budget-commercial-field"><span id="etiqueta-precio">Precio final</span> <input name="precio" type="number" min="0" max="999999999" step="0.01" required></label>
+                <label data-comercial>Unidad <input name="unidad" maxlength="24" value="un." placeholder="un., kg, hora" required></label>
+            </div>
+            <div class="budget-actions">
+                <button type="button" class="btn btn-light" id="cancelar-item">Cancelar</button>
+                <button type="submit" class="btn btn-dark">Guardar ítem</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="contact-dialog budget-dialog" id="selector-items" aria-labelledby="titulo-selector">
+        <form id="form-selector">
+            <h2 id="titulo-selector">Elegir del catálogo</h2>
+            <p class="budget-hint">Tildá lo que querés incluir en este presupuesto.</p>
+            <label class="budget-search">Buscar <input type="search" id="buscar-items" placeholder="Producto, servicio o adicional"></label>
+            <div id="opciones-items" class="budget-picker"></div>
+            <div class="budget-actions">
+                <button type="button" class="btn btn-light" id="cancelar-selector">Cancelar</button>
+                <button type="submit" class="btn btn-dark">Aplicar selección</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="contact-dialog budget-dialog" id="copia-manual" aria-labelledby="titulo-copia">
+        <form method="dialog">
+            <h2 id="titulo-copia">Copiar presupuesto informal</h2>
+            <p>Tu presupuesto está guardado. Copiá este texto para compartirlo.</p>
+            <label class="budget-search" for="texto-para-copiar">Mensaje del presupuesto</label>
+            <textarea id="texto-para-copiar" rows="9" readonly></textarea>
+            <div class="budget-actions"><button class="btn btn-dark" type="submit">Cerrar</button></div>
+        </form>
+    </dialog>
+
+    <template id="plantilla-linea">
+        <tr class="budget-line">
+            <td><textarea data-campo="detalle" rows="1" maxlength="400" required aria-label="Detalle"></textarea></td>
+            <td><input type="number" data-campo="cantidad" min="0.001" max="999999" step="0.001" required aria-label="Cantidad"></td>
+            <td><input data-campo="unidad" maxlength="24" required aria-label="Unidad"></td>
+            <td><input type="number" data-campo="precio" min="0" max="999999999" step="0.01" required aria-label="Precio unitario"></td>
+            <td><input type="text" data-subtotal readonly aria-label="Subtotal"></td>
+            <td>
+                <button type="button" class="budget-icon-button budget-remove" data-quitar aria-label="Quitar ítem del presupuesto" title="Quitar ítem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2m4 0-1 14H6L5 6m5 4v6m4-6v6"/></svg>
+                </button>
+            </td>
+        </tr>
+    </template>
+</body>
+</html>

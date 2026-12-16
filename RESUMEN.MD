@@ -70,6 +70,8 @@ En La ranita saltarina, el modal inicial avisa que los comandos por micrófono s
 
 La página `/descargas` muestra los enlaces de `enlaces-descarga.js`, administrado desde `/archivos` como los demás archivos de contenido. Cada elemento admite `name`, `description`, `url` y `hide`; solo se muestran enlaces HTTP o HTTPS, y `hide: true` los oculta. La plantilla está en `public/resources/templates/` y debe subirse desde `/archivos` en cada instalación.
 
+El [presupuestador público](casos-de-uso/presupuestador.md) guarda el perfil, el logo reducido a un máximo de 300 × 300 px, el catálogo y los presupuestos numerados en `localStorage`. El sitio sirve la pantalla y la plantilla de impresión. El visitante puede descargar y restaurar un respaldo JSON desde otro navegador, compartir el presupuesto por WhatsApp y guardar una constancia A4 de los trabajos finalizados.
+
 ## Estrategia de pruebas
 
 No se crearán ni ejecutarán tests para este proyecto.

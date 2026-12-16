@@ -25,6 +25,17 @@
 
     aplicarTema(temaGuardado() || temaDelDispositivo());
 
+    document.addEventListener("DOMContentLoaded", () => {
+        const selector = document.querySelector("#dark-mode[data-tema-manual]");
+        if(!selector) return;
+        aplicarTema(document.documentElement.dataset.theme);
+        selector.addEventListener("change", () => {
+            const tema = selector.checked ? "dark" : "light";
+            aplicarTema(tema);
+            try{ localStorage.setItem(CLAVE_TEMA, tema); }catch(error){}
+        });
+    }, { once: true });
+
     if(PREFERENCIA_SISTEMA){
         const actualizarPreferenciaSistema = () => aplicarTema(temaGuardado() || temaDelDispositivo());
         if(PREFERENCIA_SISTEMA.addEventListener){

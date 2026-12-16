@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+    <meta charset="utf-8">
+    <title>Constancia de trabajo realizado</title>
+    <style>
+        @page { size: A4; margin: 15mm; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: #192333; background: #fff; font: 10pt/1.45 system-ui, sans-serif; overflow-wrap: anywhere; }
+        h1, h2, p, dl, dd { margin: 0; }
+        h1 { font-size: 23pt; line-height: 1.16; letter-spacing: -.035em; }
+        h2 { font-size: 12pt; margin-bottom: 4mm; }
+        .cabecera { display: flex; align-items: center; gap: 6mm; border-bottom: 1pt solid #192333; padding-bottom: 6mm; margin-bottom: 6mm; }
+        .cabecera img { width: 21mm; height: 21mm; object-fit: contain; }
+        .negocio { font-size: 14pt; font-weight: 700; margin-top: 3mm; }
+        .contacto { color: #425168; }
+        dl { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 5mm; margin-bottom: 6mm; }
+        dt { color: #425168; font-size: 9pt; }
+        dd { font-weight: 600; }
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        thead { display: table-header-group; }
+        th, td { text-align: left; padding: 2.8mm 2mm; border-bottom: .5pt solid #aeb7c3; vertical-align: top; }
+        td:first-child { white-space: pre-wrap; }
+        th:first-child { width: 43%; }
+        th:nth-child(2) { width: 17%; }
+        th:nth-child(3), th:nth-child(4) { width: 20%; }
+        th:nth-child(n+3), td:nth-child(n+3) { text-align: right; }
+        tr, dl > div, .cabecera, .cierre { break-inside: avoid; }
+        .cierre { margin-top: 6mm; }
+        .total { text-align: right; font-size: 15pt; font-weight: 750; }
+        #transferencia { border-top: .5pt solid #aeb7c3; padding-top: 4mm; margin-top: 6mm; }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+    <header class="cabecera">
+        <img id="logo" alt="Logo del negocio" hidden>
+        <div>
+            <h1>Constancia de trabajo realizado</h1>
+            <p class="negocio" data-dato="empresa" data-opcional="empresa"></p>
+            <p data-dato="responsable" data-opcional="responsable"></p>
+            <p class="contacto" data-dato="contacto" data-opcional="contacto"></p>
+            <p class="contacto" data-opcional="whatsapp"><a data-dato="whatsapp"></a></p>
+        </div>
+    </header>
+    <dl>
+        <div><dt>N.º de presupuesto</dt><dd data-dato="numero"></dd></div>
+        <div data-opcional="fechaCreacion"><dt>Fecha de creación</dt><dd data-dato="fechaCreacion"></dd></div>
+        <div data-opcional="cliente"><dt>Cliente</dt><dd data-dato="cliente"></dd></div>
+        <div data-opcional="telefono"><dt>Teléfono del cliente</dt><dd data-dato="telefono"></dd></div>
+        <div data-opcional="direccion"><dt>Dirección del cliente</dt><dd data-dato="direccion"></dd></div>
+        <div><dt>Plazo de entrega o atención</dt><dd data-dato="plazo"></dd></div>
+    </dl>
+    <table aria-label="Detalle del trabajo">
+        <thead>
+            <tr><th scope="col">Detalle</th><th scope="col">Cantidad</th><th scope="col">Precio unitario</th><th scope="col">Importe</th></tr>
+        </thead>
+        <tbody id="renglones"></tbody>
+    </table>
+    <div class="cierre">
+        <p class="total">Total <span data-dato="total"></span></p>
+        <section id="transferencia">
+            <h2>Datos para transferencia</h2>
+            <dl>
+                <div data-opcional="alias"><dt>Alias</dt><dd data-dato="alias"></dd></div>
+                <div data-opcional="titular"><dt>Titular</dt><dd data-dato="titular"></dd></div>
+            </dl>
+        </section>
+    </div>
+    <template id="plantilla-renglon">
+        <tr><td></td><td></td><td></td><td></td></tr>
+    </template>
+</body>
+</html>
