@@ -4,6 +4,7 @@ const { setContador, establecerMinimoContador } = require("../services/contadore
 const { ejecutarTransaccion } = require("../services/db-mongo.js");
 
 const LLAVE_CONTADOR = "visitas_inicio";
+const INTERVALO_METRICAS_MS = 24 * 60 * 60 * 1000;
 const FILTRO_VISITAS_INICIO = { tipo: "pagina", pagina: "/", eliminado: false };
 const PAGINAS_SERVICIOS = z.enum(["/hardware", "/servicio-tecnico", "/descargas", "/presupuestador"]);
 const PAGINAS = z.union([z.literal("/"), PAGINAS_SERVICIOS]);
@@ -38,9 +39,31 @@ async function reconciliarContadorInicio(){
 }
 
 async function registrarEvento(req, res){
+    let bloqueo;
     try{
         const { eventoId, ...evento } = EVENTO_SCHEMA.parse(req.body);
         const fecha = new Date();
+        let recurso;
+        if(evento.tipo === "pagina" && evento.pagina === "/") recurso = ["inicio"];
+        if(evento.tipo === "producto_ficha") recurso = ["productos", evento.producto];
+        if(evento.tipo === "recurso_ficha") recurso = [evento.seccion, evento.recurso];
+
+        if(recurso){
+            const idBloqueo = JSON.stringify(["limite_metrica", evento.visitanteId, ...recurso]);
+            const anterior = new Date(fecha.getTime() - INTERVALO_METRICAS_MS);
+            try{
+                await Visita.updateOne(
+                    { _id: idBloqueo, updatedAt: { $lte: anterior } },
+                    { $set: { tipo: "limite_metrica", visitanteId: evento.visitanteId, destino: eventoId, updatedAt: fecha, eliminado: false }, $setOnInsert: { createdAt: fecha } },
+                    { upsert: true, timestamps: false }
+                );
+                bloqueo = { _id: idBloqueo, destino: eventoId };
+            }catch(error){
+                if(error.code === 11000) return res.status(204).end();
+                throw error;
+            }
+        }
+
         const filtro = { _id: eventoId };
         const alta = { $setOnInsert: { ...evento, createdAt: fecha, updatedAt: fecha, eliminado: false } };
         const opciones = { upsert: true, timestamps: false };
@@ -59,8 +82,10 @@ async function registrarEvento(req, res){
             await Visita.updateOne(filtro, alta, opciones);
         }
 
+        bloqueo = null;
         return res.status(204).end();
     }catch(error){
+        if(bloqueo) await Visita.deleteOne(bloqueo).catch(errorBloqueo => console.error("No se pudo liberar el límite de métrica:", errorBloqueo.name));
         if(error instanceof z.ZodError){
             return res.status(400).json({ error: true, message: "Evento de visita inválido" });
         }

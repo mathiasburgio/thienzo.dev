@@ -40,6 +40,8 @@ La colección `visitas` guarda los eventos de Inicio, Hardware, Servicio técnic
 
 El panel `/archivos` muestra las visitas a Inicio y las aperturas de fichas por recurso y sección para el mes anterior, el mes actual y el total, con meses de Buenos Aires. Los eventos históricos de productos se incluyen en la tabla; el seguimiento de proyectos, laboratorio y publicaciones comienza al incorporar esta funcionalidad. La consulta requiere la contraseña del panel.
 
+Para las visitas a Inicio y las aperturas de fichas, se registra como máximo una acción por navegador y recurso cada 24 horas desde la última acción contada. Los eventos históricos no se recalculan. El límite se guarda en la colección `visitas` con tipo `limite_metrica` y no forma parte de los totales.
+
 ## Cobros y modalidad
 
 Por el momento no habrá cobros desde el sistema.

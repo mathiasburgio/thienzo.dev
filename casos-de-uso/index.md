@@ -10,4 +10,6 @@ Al abrir el detalle de un proyecto, un elemento de laboratorio o una publicació
 
 Cada evento queda en MongoDB con la fecha y hora del servidor. Cada visita de Inicio suma al contador `visitas_inicio`. El UUID permite consultar cuántos navegadores distintos visitaron el sitio y relacionar sus acciones. Al borrar los datos del sitio, el navegador genera un UUID nuevo. El envío requiere JavaScript y conexión con el servidor.
 
+Las visitas a Inicio y las aperturas de fichas se cuentan una vez cada 24 horas por navegador y recurso; el plazo se mide desde la última apertura contada. Cada sección y recurso tiene su propio plazo. Los eventos históricos anteriores a esta regla se conservan sin recalcular. Los demás eventos mantienen su registro habitual.
+
 El seguimiento se limita a las páginas y acciones anteriores. Al entrar al Presupuestador solo se registra la apertura. Los datos del comercio, el catálogo y los presupuestos se guardan en el navegador.
