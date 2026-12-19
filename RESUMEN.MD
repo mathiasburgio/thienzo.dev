@@ -38,13 +38,17 @@ El sitio usa MongoDB con Mongoose para registrar visitas y clics. El servidor us
 
 La colección `visitas` guarda los eventos de Inicio, Hardware, Servicio técnico, Descargas y Presupuestador, con UUID del navegador y fecha y hora del servidor. La llave `visitas_inicio` de `contadores` totaliza las cargas de Inicio. En réplicas y clústeres, ambos registros se actualizan en una transacción. En una instancia independiente, el total se calcula a partir de los eventos guardados al registrar una visita de Inicio y al arrancar el sitio. El [caso de uso de Inicio](casos-de-uso/index.md) detalla el seguimiento y su alcance.
 
+El panel `/archivos` muestra las visitas a Inicio y las aperturas de fichas por recurso y sección para el mes anterior, el mes actual y el total, con meses de Buenos Aires. Los eventos históricos de productos se incluyen en la tabla; el seguimiento de proyectos, laboratorio y publicaciones comienza al incorporar esta funcionalidad. La consulta requiere la contraseña del panel.
+
 ## Cobros y modalidad
 
 Por el momento no habrá cobros desde el sistema.
 
 ## Subidas y almacenamiento de archivos
 
-La página `/archivos` permite descargar y reemplazar los archivos JavaScript que alimentan las secciones de Inicio, el catálogo de hardware y los trabajos del servicio técnico. Cada archivo exporta su lista con `export default` y admite textos entre acentos graves, incluso en varias líneas. Las operaciones requieren la contraseña `ARCHIVOS_PASSWORD` y comparten `createLimit(8, 15)` por IP; cuentan tanto las solicitudes exitosas como las fallidas. La subida acepta archivos JS de hasta 1 MB mediante Multer y los reemplaza de forma atómica en `uploads/data/`, que se publica en `/uploads/data/`; `uploads/` está excluido de Git. El navegador importa y ejecuta los archivos sin validar su sintaxis o contenido al subirlos. Los ejemplos descargables se guardan en `public/resources/templates/`.
+La página `/archivos` permite reemplazar los archivos JavaScript que alimentan las secciones de Inicio, el catálogo de hardware y los trabajos del servicio técnico. Cada archivo exporta su lista con `export default` y admite textos entre acentos graves, incluso en varias líneas. Las operaciones de archivos requieren la contraseña `ARCHIVOS_PASSWORD` y comparten `createLimit(30, 5)` por IP; cuentan tanto las solicitudes exitosas como las fallidas. La subida acepta archivos JS de hasta 1 MB mediante Multer y los reemplaza de forma atómica en `uploads/data/`, que se publica en `/uploads/data/`; `uploads/` está excluido de Git. El navegador importa y ejecuta los archivos sin validar su sintaxis o contenido al subirlos. Las plantillas se guardan en `public/resources/templates/`.
+
+Al validar la contraseña en `/archivos` se carga la lista de imágenes y se habilita la descarga de un backup ZIP con los archivos de `uploads/data/` y `uploads/images/`. La descarga vuelve a comprobar la contraseña en el servidor; al modificarla en la página es necesario validarla otra vez.
 
 `asistencia-tecnica.js` alimenta exclusivamente el listado de trabajos y tarifas de `/servicio-tecnico`; no se carga en Inicio. Cada elemento admite `name`, `description`, `details` opcional, `price` numérico o `null` (que se muestra como «Consultar»), `priceUnit` opcional y `hide`. Los cambios se reflejan en la página de servicio técnico al volver a cargarla.
 

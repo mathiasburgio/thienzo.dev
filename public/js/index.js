@@ -119,6 +119,7 @@ function crearTarjeta(item, tipo){
 function mostrarDetalle(item, tipo){
     const url = obtenerUrlSegura(item.url);
     const producto = tipo === "producto" ? obtenerTextoPlano(item.name).slice(0, 200) : "";
+    const recurso = obtenerTextoPlano(item.name).slice(0, 200);
     const textoPredeterminado = tipo === "publicacion" ? "Ver publicación" : "Visitar sitio";
     const textoEnlace = typeof item.linkText === "string" && item.linkText.trim() ? item.linkText.trim() : textoPredeterminado;
     const botones = [];
@@ -254,6 +255,10 @@ function mostrarDetalle(item, tipo){
         },
         onShown: () => {
             if(producto) window.visitas?.enviarEvento("producto_ficha", { producto });
+            else if(recurso){
+                const seccion = { proyecto: "proyectos", laboratorio: "laboratorio", publicacion: "publicaciones" }[tipo];
+                if(seccion) window.visitas?.enviarEvento("recurso_ficha", { seccion, recurso });
+            }
             if(debeAvanzar) inicioAvanceAutomatico = setTimeout(() => carruselBootstrap?.cycle(), 1500);
         },
         onHide: () => {

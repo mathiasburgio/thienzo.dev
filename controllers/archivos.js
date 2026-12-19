@@ -23,6 +23,43 @@ module.exports.mostrar = function(req, res) {
     res.sendFile(path.join(__dirname, "../public/views/html/archivos.html"));
 };
 
+module.exports.descargarBackup = async function(req, res) {
+    try{
+        const directorios = [
+            { ruta: DIRECTORIO_DATOS, nombre: "uploads/data" },
+            { ruta: path.join(__dirname, "../uploads/images"), nombre: "uploads/images" },
+        ];
+        const archivos = [];
+        for(const directorio of directorios){
+            const entradas = await fs.readdir(directorio.ruta, { withFileTypes: true }).catch(error => {
+                if(error.code === "ENOENT") return [];
+                throw error;
+            });
+            for(const entrada of entradas){
+                if(entrada.isFile()) archivos.push({ ruta: path.join(directorio.ruta, entrada.name), nombre: `${directorio.nombre}/${entrada.name}` });
+            }
+        }
+
+        const { ZipArchive } = await import("archiver");
+        const zip = new ZipArchive({ zlib: { level: 6 } });
+        zip.on("warning", error => zip.destroy(error));
+        zip.on("error", error => {
+            console.error("Error al generar backup:", error.message);
+            if(!res.headersSent) res.status(500).json({ error: "No se pudo generar el backup." });
+            else res.destroy(error);
+        });
+        res.on("close", () => { if(!res.writableFinished) zip.abort(); });
+        res.attachment("backup-thienzo.zip");
+        zip.pipe(res);
+        for(const archivo of archivos) zip.file(archivo.ruta, { name: archivo.nombre });
+        await zip.finalize();
+    }catch(error){
+        console.error("Error al generar backup:", error.code || error.message);
+        if(!res.headersSent && !res.writableEnded) return res.status(500).json({ error: "No se pudo generar el backup." });
+        if(!res.destroyed) res.destroy(error);
+    }
+};
+
 module.exports.gestionar = async function(req, res) {
     if(!req.body || typeof req.body !== "object"){
         return res.status(400).json({ error: "Solicitud inválida." });

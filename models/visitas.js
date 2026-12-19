@@ -8,6 +8,8 @@ const visitaSchema = new mongoose.Schema({
     origen: String,
     destino: String,
     producto: String,
+    seccion: String,
+    recurso: String,
     utm: { type: Map, of: String },
     eliminado: { type: Boolean, default: false },
 }, {

@@ -29,6 +29,7 @@ const EVENTO_SCHEMA = z.discriminatedUnion("tipo", [
     DATOS_EVENTO.extend({ tipo: z.literal("click_pagina"), pagina: z.literal("/"), destino: PAGINAS_SERVICIOS }),
     DATOS_EVENTO.extend({ tipo: z.literal("producto_ficha"), pagina: z.literal("/"), producto: PRODUCTO }),
     DATOS_EVENTO.extend({ tipo: z.literal("producto_sitio"), pagina: z.literal("/"), producto: PRODUCTO, destino: DESTINO_PRODUCTO }),
+    DATOS_EVENTO.extend({ tipo: z.literal("recurso_ficha"), pagina: z.literal("/"), seccion: z.enum(["proyectos", "laboratorio", "publicaciones"]), recurso: PRODUCTO }),
 ]);
 
 async function reconciliarContadorInicio(){
@@ -68,4 +69,42 @@ async function registrarEvento(req, res){
     }
 }
 
-module.exports = { registrarEvento, reconciliarContadorInicio };
+async function consultarMetricas(req, res){
+    try{
+        const partes = new Intl.DateTimeFormat("en-US", { timeZone: "America/Argentina/Buenos_Aires", year: "numeric", month: "numeric" }).formatToParts(new Date());
+        const anio = Number(partes.find(parte => parte.type === "year").value);
+        const mes = Number(partes.find(parte => parte.type === "month").value);
+        const inicioMes = new Date(Date.UTC(anio, mes - 1, 1, 3));
+        const inicioAnterior = new Date(Date.UTC(anio, mes - 2, 1, 3));
+        const inicioSiguiente = new Date(Date.UTC(anio, mes, 1, 3));
+        const metricas = await Visita.aggregate([
+            { $match: { eliminado: false, $or: [
+                { tipo: "pagina", pagina: "/" },
+                { tipo: "producto_ficha", producto: { $type: "string", $ne: "" } },
+                { tipo: "recurso_ficha", seccion: { $in: ["proyectos", "laboratorio", "publicaciones"] }, recurso: { $type: "string", $ne: "" } },
+            ] } },
+            { $group: {
+                _id: {
+                    seccion: { $switch: { branches: [
+                        { case: { $eq: ["$tipo", "pagina"] }, then: "" },
+                        { case: { $eq: ["$tipo", "producto_ficha"] }, then: "productos" },
+                    ], default: "$seccion" } },
+                    recurso: { $switch: { branches: [
+                        { case: { $eq: ["$tipo", "pagina"] }, then: "Index" },
+                        { case: { $eq: ["$tipo", "producto_ficha"] }, then: "$producto" },
+                    ], default: "$recurso" } },
+                },
+                anterior: { $sum: { $cond: [{ $and: [{ $gte: ["$createdAt", inicioAnterior] }, { $lt: ["$createdAt", inicioMes] }] }, 1, 0] } },
+                actual: { $sum: { $cond: [{ $and: [{ $gte: ["$createdAt", inicioMes] }, { $lt: ["$createdAt", inicioSiguiente] }] }, 1, 0] } },
+                total: { $sum: 1 },
+            } },
+            { $sort: { "_id.seccion": 1, "_id.recurso": 1 } },
+        ]);
+        return res.json({ metricas });
+    }catch(error){
+        console.error("No se pudieron consultar las métricas:", error.message);
+        return res.status(500).json({ error: "No se pudieron cargar las métricas." });
+    }
+}
+
+module.exports = { registrarEvento, reconciliarContadorInicio, consultarMetricas };

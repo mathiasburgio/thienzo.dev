@@ -2,26 +2,20 @@ const FORMULARIO = document.getElementById("files-form");
 const SELECTOR_NOMBRE = document.getElementById("name");
 const INPUT_ARCHIVO = document.getElementById("archivo");
 const INPUT_PASSWORD = document.getElementById("password");
+const BOTON_VALIDAR_PASSWORD = document.getElementById("password-validate");
+const BOTON_DESCARGAR_BACKUP = document.getElementById("backup-download");
+const ESTADO_PASSWORD = document.getElementById("password-status");
+const CUERPO_METRICAS = document.getElementById("metrics-body");
+const ESTADO_METRICAS = document.getElementById("metrics-status");
 const ESTADO = document.getElementById("files-status");
-const ENLACE_PLANTILLA = document.getElementById("template-download");
 const BOTONES = FORMULARIO.querySelectorAll("button[type='submit']");
 const FORMULARIO_IMAGEN = document.getElementById("image-form");
 const INPUT_NOMBRE_IMAGEN = document.getElementById("image-name");
 const INPUT_ARCHIVO_IMAGEN = document.getElementById("image-file");
 const BOTON_SUBIR_IMAGEN = document.getElementById("image-upload");
-const BOTON_ACTUALIZAR_IMAGENES = document.getElementById("image-refresh");
 const ESTADO_IMAGEN = document.getElementById("image-status");
 const LISTA_IMAGENES = document.getElementById("image-list");
 const ESTADO_LISTA_IMAGENES = document.getElementById("image-list-status");
-const PLANTILLAS = new Set([
-    "hardware.js",
-    "inicio-productos.js",
-    "inicio-proyectos.js",
-    "inicio-laboratorio.js",
-    "inicio-publicaciones.js",
-    "asistencia-tecnica.js",
-    "enlaces-descarga.js",
-]);
 const TAMANO_MAXIMO = 1024 * 1024;
 const TAMANO_MAXIMO_IMAGEN = 200 * 1024;
 const URL_IMAGENES = "/archivos/imagenes";
@@ -69,29 +63,16 @@ async function copiarTexto(texto){
     }
 }
 
-function actualizarPlantilla(){
-    const disponible = PLANTILLAS.has(SELECTOR_NOMBRE.value);
-    ENLACE_PLANTILLA.hidden = !disponible;
-    if(disponible){
-        ENLACE_PLANTILLA.href = "/resources/templates/" + SELECTOR_NOMBRE.value;
-        ENLACE_PLANTILLA.download = SELECTOR_NOMBRE.value;
-    }
-}
-
 function sincronizarSeleccionArchivo(){
     if(!INPUT_ARCHIVO.files.length) return;
     const opcion = Array.from(SELECTOR_NOMBRE.options).find(item => item.value === INPUT_ARCHIVO.files[0].name);
     if(opcion){
         SELECTOR_NOMBRE.value = opcion.value;
-        actualizarPlantilla();
     }
 }
 
 async function gestionarArchivo(event){
     event.preventDefault();
-    const accion = event.submitter?.value;
-    if(accion !== "subir" && accion !== "descargar") return;
-
     actualizarEstado(ESTADO, "");
     try{
         encabezadosAdministracion();
@@ -99,50 +80,28 @@ async function gestionarArchivo(event){
         actualizarEstado(ESTADO, error.message, "error");
         return;
     }
-    if(accion === "subir" && (!INPUT_ARCHIVO.files.length || INPUT_ARCHIVO.files[0].size > TAMANO_MAXIMO)){
+    if(!INPUT_ARCHIVO.files.length || INPUT_ARCHIVO.files[0].size > TAMANO_MAXIMO){
         actualizarEstado(ESTADO, "Seleccioná un archivo JS de hasta 1 MB.", "error");
         return;
     }
 
     BOTONES.forEach(boton => boton.disabled = true);
     try{
-        let respuesta;
-        if(accion === "subir"){
-            const datos = new FormData();
-            datos.set("name", SELECTOR_NOMBRE.value);
-            datos.set("archivo", INPUT_ARCHIVO.files[0]);
-            respuesta = await fetch("/archivos/subir", {
+        const datos = new FormData();
+        datos.set("name", SELECTOR_NOMBRE.value);
+        datos.set("archivo", INPUT_ARCHIVO.files[0]);
+        const respuesta = await fetch("/archivos/subir", {
                 method: "POST",
                 headers: encabezadosAdministracion(),
                 body: datos,
                 cache: "no-store",
-            });
-        }else{
-            respuesta = await fetch("/archivos/descargar", {
-                method: "POST",
-                headers: encabezadosAdministracion({ "Content-Type": "application/json" }),
-                body: JSON.stringify({ name: SELECTOR_NOMBRE.value }),
-                cache: "no-store",
-            });
-        }
+        });
 
         if(!respuesta.ok) await leerRespuesta(respuesta);
 
-        if(accion === "descargar"){
-            const url = URL.createObjectURL(await respuesta.blob());
-            const enlace = document.createElement("a");
-            enlace.href = url;
-            enlace.download = SELECTOR_NOMBRE.value;
-            document.body.appendChild(enlace);
-            enlace.click();
-            enlace.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-            actualizarEstado(ESTADO, "La descarga comenzó.", "success");
-        }else{
-            const resultado = await respuesta.json();
-            actualizarEstado(ESTADO, resultado.message, "success");
-            INPUT_ARCHIVO.value = "";
-        }
+        const resultado = await respuesta.json();
+        actualizarEstado(ESTADO, resultado.message, "success");
+        INPUT_ARCHIVO.value = "";
     }catch(error){
         actualizarEstado(ESTADO, error.message || "No se pudo conectar con el servidor.", "error");
     }finally{
@@ -171,6 +130,12 @@ function crearTarjetaImagen(imagen){
     enlace.target = "_blank";
     enlace.rel = "noopener noreferrer";
     enlace.setAttribute("aria-label", "Abrir " + imagen.name + " en una pestaña nueva");
+    enlace.className = "image-preview-link";
+    const vistaPrevia = crearElemento("img", "image-preview");
+    vistaPrevia.src = imagen.url;
+    vistaPrevia.alt = "";
+    vistaPrevia.loading = "lazy";
+    enlace.append(vistaPrevia);
     acciones.append(enlace);
 
     const copiar = crearElemento("button", "", "Copiar URL");
@@ -215,14 +180,15 @@ function crearTarjetaImagen(imagen){
 }
 
 async function cargarImagenes(){
+    const password = INPUT_PASSWORD.value;
     actualizarEstado(ESTADO_LISTA_IMAGENES, "Cargando imágenes...");
-    BOTON_ACTUALIZAR_IMAGENES.disabled = true;
     try{
         const respuesta = await fetch(URL_IMAGENES, {
             headers: encabezadosAdministracion(),
             cache: "no-store",
         });
         const resultado = await leerRespuesta(respuesta);
+        if(password !== INPUT_PASSWORD.value) return false;
         LISTA_IMAGENES.replaceChildren();
         if(!resultado.images.length){
             LISTA_IMAGENES.append(crearElemento("p", "files-empty", "Todavía no hay imágenes cargadas."));
@@ -230,10 +196,80 @@ async function cargarImagenes(){
             resultado.images.forEach(imagen => LISTA_IMAGENES.append(crearTarjetaImagen(imagen)));
         }
         actualizarEstado(ESTADO_LISTA_IMAGENES, "Lista actualizada.", "success");
+        return true;
     }catch(error){
-        actualizarEstado(ESTADO_LISTA_IMAGENES, error.message || "No se pudieron cargar las imágenes.", "error");
+        if(password === INPUT_PASSWORD.value) actualizarEstado(ESTADO_LISTA_IMAGENES, error.message || "No se pudieron cargar las imágenes.", "error");
+        return false;
+    }
+}
+
+async function validarPassword(){
+    const password = INPUT_PASSWORD.value;
+    BOTON_VALIDAR_PASSWORD.disabled = true;
+    BOTON_DESCARGAR_BACKUP.disabled = true;
+    actualizarEstado(ESTADO_PASSWORD, "Validando contraseña...");
+    const validada = await cargarImagenes();
+    if(password === INPUT_PASSWORD.value){
+        BOTON_DESCARGAR_BACKUP.disabled = !validada;
+        actualizarEstado(ESTADO_PASSWORD, validada ? "Contraseña validada." : "No se pudo validar la contraseña.", validada ? "success" : "error");
+        if(validada) await cargarMetricas();
+    }
+    BOTON_VALIDAR_PASSWORD.disabled = false;
+}
+
+async function cargarMetricas(){
+    const password = INPUT_PASSWORD.value;
+    actualizarEstado(ESTADO_METRICAS, "Cargando métricas...");
+    try{
+        const respuesta = await fetch("/archivos/metricas", { headers: encabezadosAdministracion(), cache: "no-store" });
+        const resultado = await leerRespuesta(respuesta);
+        if(password !== INPUT_PASSWORD.value) return;
+        CUERPO_METRICAS.replaceChildren();
+        for(const metrica of resultado.metricas){
+            const fila = document.createElement("tr");
+            const nombre = metrica._id.seccion ? `(${metrica._id.seccion}) ${metrica._id.recurso}` : metrica._id.recurso;
+            for(const valor of [nombre, metrica.anterior, metrica.actual, metrica.total]){
+                fila.append(crearElemento("td", "", String(valor)));
+            }
+            CUERPO_METRICAS.append(fila);
+        }
+        if(!resultado.metricas.length){
+            const fila = document.createElement("tr");
+            const celda = crearElemento("td", "", "Todavía no hay métricas registradas.");
+            celda.colSpan = 4;
+            fila.append(celda);
+            CUERPO_METRICAS.append(fila);
+        }
+        actualizarEstado(ESTADO_METRICAS, "");
+    }catch(error){
+        if(password === INPUT_PASSWORD.value) actualizarEstado(ESTADO_METRICAS, error.message || "No se pudieron cargar las métricas.", "error");
+    }
+}
+
+async function descargarBackup(){
+    BOTON_DESCARGAR_BACKUP.disabled = true;
+    actualizarEstado(ESTADO_PASSWORD, "Preparando backup...");
+    const password = INPUT_PASSWORD.value;
+    try{
+        const respuesta = await fetch("/archivos/backup", {
+            method: "POST",
+            headers: encabezadosAdministracion(),
+            cache: "no-store",
+        });
+        if(!respuesta.ok) await leerRespuesta(respuesta);
+        const url = URL.createObjectURL(await respuesta.blob());
+        const enlace = document.createElement("a");
+        enlace.href = url;
+        enlace.download = "backup-thienzo.zip";
+        document.body.append(enlace);
+        enlace.click();
+        enlace.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        if(password === INPUT_PASSWORD.value) actualizarEstado(ESTADO_PASSWORD, "La descarga del backup comenzó.", "success");
+    }catch(error){
+        if(password === INPUT_PASSWORD.value) actualizarEstado(ESTADO_PASSWORD, error.message || "No se pudo descargar el backup.", "error");
     }finally{
-        BOTON_ACTUALIZAR_IMAGENES.disabled = false;
+        if(password === INPUT_PASSWORD.value) BOTON_DESCARGAR_BACKUP.disabled = false;
     }
 }
 
@@ -361,10 +397,21 @@ async function gestionarImagen(event){
     }
 }
 
-SELECTOR_NOMBRE.addEventListener("change", actualizarPlantilla);
 INPUT_ARCHIVO.addEventListener("change", sincronizarSeleccionArchivo);
 FORMULARIO.addEventListener("submit", gestionarArchivo);
 FORMULARIO_IMAGEN.addEventListener("submit", subirImagen);
-BOTON_ACTUALIZAR_IMAGENES.addEventListener("click", cargarImagenes);
+BOTON_VALIDAR_PASSWORD.addEventListener("click", validarPassword);
+BOTON_DESCARGAR_BACKUP.addEventListener("click", descargarBackup);
+INPUT_PASSWORD.addEventListener("input", () => {
+    BOTON_DESCARGAR_BACKUP.disabled = true;
+    actualizarEstado(ESTADO_PASSWORD, "");
+    LISTA_IMAGENES.replaceChildren(crearElemento("p", "files-empty", "Ingresá y validá la contraseña para ver las imágenes."));
+    actualizarEstado(ESTADO_LISTA_IMAGENES, "");
+    const fila = document.createElement("tr");
+    const celda = crearElemento("td", "", "Validá la contraseña para ver las métricas.");
+    celda.colSpan = 4;
+    fila.append(celda);
+    CUERPO_METRICAS.replaceChildren(fila);
+    actualizarEstado(ESTADO_METRICAS, "");
+});
 LISTA_IMAGENES.addEventListener("click", gestionarImagen);
-actualizarPlantilla();

@@ -22,14 +22,32 @@
 
         <div class="files-password files-field">
             <label for="password">Contraseña de administración</label>
-            <input id="password" type="password" autocomplete="current-password" required>
+            <div class="files-password-actions">
+                <input id="password" type="password" autocomplete="current-password" required>
+                <button class="btn btn-dark" id="password-validate" type="button">Validar contraseña</button>
+                <button class="btn btn-light" id="backup-download" type="button" disabled>Descargar backup</button>
+            </div>
+            <p id="password-status" class="files-status" role="status" aria-live="polite"></p>
         </div>
+
+        <section class="files-card metrics-card" aria-labelledby="metrics-title">
+            <p class="eyebrow">Actividad del sitio</p>
+            <h2 id="metrics-title">Métricas</h2>
+            <p class="metrics-help">Index cuenta visitas; los demás recursos cuentan aperturas de fichas. Meses según la hora de Buenos Aires.</p>
+            <div class="metrics-scroll">
+                <table class="metrics-table">
+                    <thead><tr><th scope="col">Recurso</th><th scope="col">Clics mes anterior</th><th scope="col">Clics este mes</th><th scope="col">Clics totales</th></tr></thead>
+                    <tbody id="metrics-body"><tr><td colspan="4">Validá la contraseña para ver las métricas.</td></tr></tbody>
+                </table>
+            </div>
+            <p id="metrics-status" class="files-status" role="status" aria-live="polite"></p>
+        </section>
 
         <div class="files-grid">
             <section class="files-card" aria-labelledby="content-title">
                 <p class="eyebrow">Contenido del sitio</p>
                 <h2 id="content-title">Administrar archivos</h2>
-                <p class="files-card-intro">Descargá una copia para editar o reemplazá el contenido seleccionado.</p>
+                <p class="files-card-intro">Reemplazá el contenido seleccionado.</p>
 
                 <form id="files-form" class="files-form" autocomplete="off">
                     <div class="files-field">
@@ -52,14 +70,11 @@
                     </div>
 
                     <div class="files-actions">
-                        <a class="btn btn-light" id="template-download" href="/resources/templates/inicio-productos.js" download="inicio-productos.js">Descargar ejemplo</a>
                         <button class="btn btn-dark" type="submit" value="subir">Subir archivo</button>
-                        <button class="btn btn-light" type="submit" value="descargar">Descargar contenido actual</button>
                     </div>
 
                     <p id="files-status" class="files-status" role="status" aria-live="polite"></p>
                 </form>
-                <p class="files-help">Los campos de texto visibles admiten HTML, por ejemplo &lt;i&gt; o &lt;span&gt;, y pueden escribirse entre acentos graves. Los precios deben seguir siendo numéricos. En proyectos y laboratorio, yearStart y yearEnd permiten indicar un año puntual (el mismo valor en ambos), un período (por ejemplo, 2012–2017) o uno en curso (yearEnd vacío, por ejemplo, 2010–actualidad). En hardware.js, el número menor de position aparece primero; si lo omitís, se usa 100. El contenido es público; no incluyas contraseñas ni información privada.</p>
             </section>
 
             <section class="files-card" aria-labelledby="images-title">
@@ -79,13 +94,12 @@
                     </div>
                     <div class="files-actions">
                         <button class="btn btn-dark" id="image-upload" type="submit">Comprimir y subir</button>
-                        <button class="btn btn-light" id="image-refresh" type="button">Actualizar imágenes</button>
                     </div>
                     <p id="image-status" class="files-status" role="status" aria-live="polite"></p>
                 </form>
 
                 <div id="image-list" class="image-list" aria-live="polite">
-                    <p class="files-empty">Ingresá la contraseña y actualizá la lista para ver las imágenes.</p>
+                    <p class="files-empty">Ingresá y validá la contraseña para ver las imágenes.</p>
                 </div>
                 <p id="image-list-status" class="files-status" role="status" aria-live="polite"></p>
             </section>
