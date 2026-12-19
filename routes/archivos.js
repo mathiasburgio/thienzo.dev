@@ -6,7 +6,7 @@ const { subirArchivo } = require("../middlewares/uploader-archivo.js");
 const imagenesRouter = require("./imagenes.js");
 
 const router = express.Router();
-const LIMITAR_ARCHIVOS = createLimit(8, 15, "Demasiados intentos. Esperá 15 minutos y volvé a intentar.");
+const LIMITAR_ARCHIVOS = createLimit(30, 5, "Demasiados intentos. Esperá 15 minutos y volvé a intentar.");
 
 router.use(archivos.noStore);
 router.use("/imagenes", imagenesRouter);

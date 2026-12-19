@@ -1,13 +1,17 @@
+const { setTimeout: esperar } = require("node:timers/promises");
 const mongoose = require("mongoose");
+
+const REINTENTO_MS = 5000;
+const ERRORES_DE_CONEXION = new Set([
+    "MongooseServerSelectionError", "MongoServerSelectionError", "MongoNetworkError", "MongoNetworkTimeoutError",
+]);
 let dbConnection;
 let soporteTransaccionesMongo = false;
 
-module.exports.connectDB = async function(){
-    //'mongodb://127.0.0.1/exampleDB'
-    if (dbConnection) return dbConnection;
-
-    dbConnection = mongoose.connect(process.env.MONGO_URI)
-        .then(async (conexion) => {
+async function _conectar(){
+    while(true){
+        try{
+            const conexion = await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: REINTENTO_MS });
             const hello = await mongoose.connection.db.admin().command({ hello: 1 });
             soporteTransaccionesMongo = Boolean(hello.setName || hello.msg === "isdbgrid");
 
@@ -17,11 +21,23 @@ module.exports.connectDB = async function(){
             }
 
             return conexion;
-        })
-        .catch((error) => {
-            console.error('Error connecting to MongoDB:', error.message);
-            process.exit(1);
+        }catch(error){
+            if(!ERRORES_DE_CONEXION.has(error.name)) throw error;
+
+            await mongoose.disconnect();
+            console.warn("MongoDB todavía no está disponible. Se reintentará la conexión en cinco segundos.");
+            await esperar(REINTENTO_MS);
+        }
+    }
+}
+
+module.exports.connectDB = async function(){
+    if(!dbConnection){
+        dbConnection = _conectar().catch(error => {
+            dbConnection = undefined;
+            throw error;
         });
+    }
 
     return dbConnection;
 };

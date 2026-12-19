@@ -1,12 +1,23 @@
+//1. cargo las variables de entorno
+process.loadEnvFile();
+
+//2. hago los require necesarios
+const http = require("node:http");
+const path = require("node:path");
 const express = require("express")
 const app = express();
 const session = require("express-session");
 const bodyParser = require("body-parser");
-const path = require("path");
 const cors = require("cors");
 const archivosRouter = require("./routes/archivos.js");
-process.loadEnvFile();
+const visitasRouter = require("./routes/visitas.js");
+const { connectDB } = require("./services/db-mongo.js");
+const { reconciliarContadorInicio } = require("./controllers/visitas.js");
+const Visita = require("./models/visitas.js");
+const Contador = require("./models/contadores.js");
+const Registro = require("./models/registros.js");
 
+//3. configuro middlewares
 app.use(session({
     secret: "secret monkey",
     resave: false,
@@ -25,6 +36,9 @@ app.use(session({
 
 //rate limit global
 //app.use(middlewares.createRateLimit(300, 1));
+
+// El router de visitas usa su propio límite de tamaño para los eventos.
+app.use("/visitas", visitasRouter);
 
 //limite bodyparser
 app.use(bodyParser.json({ limit: '3mb' }));
@@ -81,6 +95,17 @@ app.use((req, res, next) => {
     res.status(404).sendFile(path.join(__dirname, "public/views/html/404.html"));
 })
 
-app.listen(process.env.PORT || 3000, () => {
-    console.log("Servidor iniciado en puerto " + (process.env.PORT || 3000));
+// El servidor se habilita después de conectar Mongo y preparar las colecciones.
+connectDB().then(async () => {
+    await Promise.all([Visita.init(), Contador.init(), Registro.init()]);
+    await reconciliarContadorInicio();
+
+    const puerto = Number(process.env.PORT) || 3000;
+    const server = http.createServer(app);
+    server.listen(puerto, () => {
+        console.log("Servidor iniciado en puerto " + puerto);
+    });
+}).catch(error => {
+    console.error("Error al iniciar el servidor:", error.message);
+    process.exit(1);
 });

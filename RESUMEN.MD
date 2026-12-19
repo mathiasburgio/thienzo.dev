@@ -34,7 +34,9 @@ Sistema de uso simple para una sola cuenta, sin multitenant.
 
 ## Base de datos
 
-La primera etapa no usará base de datos. Para una futura integración con MongoDB se incorporaron el servicio de conexión de ejemplo, la dependencia Mongoose y una variable `MONGO_URI` de ejemplo. La conexión permanece sin activar.
+El sitio usa MongoDB con Mongoose para registrar visitas y clics. El servidor usa `MONGO_URI`, reintenta la conexión si MongoDB está temporalmente inaccesible y abre el puerto cuando la conexión y las colecciones están listas. Se incorporaron los modelos y servicios de `registros` y `contadores` de los ejemplos.
+
+La colección `visitas` guarda los eventos de Inicio, Hardware, Servicio técnico, Descargas y Presupuestador, con UUID del navegador y fecha y hora del servidor. La llave `visitas_inicio` de `contadores` totaliza las cargas de Inicio. En réplicas y clústeres, ambos registros se actualizan en una transacción. En una instancia independiente, el total se calcula a partir de los eventos guardados al registrar una visita de Inicio y al arrancar el sitio. El [caso de uso de Inicio](casos-de-uso/index.md) detalla el seguimiento y su alcance.
 
 ## Cobros y modalidad
 

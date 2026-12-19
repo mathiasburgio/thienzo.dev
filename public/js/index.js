@@ -118,6 +118,7 @@ function crearTarjeta(item, tipo){
 
 function mostrarDetalle(item, tipo){
     const url = obtenerUrlSegura(item.url);
+    const producto = tipo === "producto" ? obtenerTextoPlano(item.name).slice(0, 200) : "";
     const textoPredeterminado = tipo === "publicacion" ? "Ver publicación" : "Visitar sitio";
     const textoEnlace = typeof item.linkText === "string" && item.linkText.trim() ? item.linkText.trim() : textoPredeterminado;
     const botones = [];
@@ -146,10 +147,12 @@ function mostrarDetalle(item, tipo){
             if(!botones.length) footer.empty();
             const boton = footer.find("[name='detail-link']");
             if(url && boton.length){
+                const rel = url.origin === window.location.origin ? "noopener" : "noopener noreferrer";
                 const enlace = $("<a>")
-                    .attr({ href: url.href, target: "_blank", rel: "noopener noreferrer", name: "detail-link" })
+                    .attr({ href: url.href, target: "_blank", rel, name: "detail-link" })
                     .addClass("btn btn-dark ms-2")
                     .html(textoEnlace);
+                if(producto) enlace.attr("data-producto-visitas", producto);
                 boton.replaceWith(enlace);
             }
             const botonCompartir = footer.find("[name='share-whatsapp']");
@@ -250,6 +253,7 @@ function mostrarDetalle(item, tipo){
             if(detalle && esFicha) cuerpo.append(detalle);
         },
         onShown: () => {
+            if(producto) window.visitas?.enviarEvento("producto_ficha", { producto });
             if(debeAvanzar) inicioAvanceAutomatico = setTimeout(() => carruselBootstrap?.cycle(), 1500);
         },
         onHide: () => {

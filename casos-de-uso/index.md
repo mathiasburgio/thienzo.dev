@@ -1,0 +1,11 @@
+# Inicio
+
+## Registro de visitas y clics
+
+Cuando un visitante abre Inicio, Hardware, Servicio técnico, Descargas o Presupuestador, el navegador reutiliza el UUID de `localStorage` o genera uno. El sitio envía un evento al servidor con la página abierta y, cuando se conoce, la página de origen dentro del sitio. Los parámetros `utm_*` presentes en la URL acompañan la visita y los clics de esa página.
+
+Desde Inicio se registra un evento al seguir un enlace a cualquiera de las cuatro páginas, incluido el acceso al Presupuestador desde Laboratorio. Al abrir una ficha de producto se guarda otro evento con el nombre del producto, también si se abre desde un enlace compartido. Al seguir el enlace al sitio del producto se registra el destino. La navegación sigue de inmediato mientras se envía el evento.
+
+Cada evento queda en MongoDB con la fecha y hora del servidor. Cada visita de Inicio suma al contador `visitas_inicio`. El UUID permite consultar cuántos navegadores distintos visitaron el sitio y relacionar sus acciones. Al borrar los datos del sitio, el navegador genera un UUID nuevo. El envío requiere JavaScript y conexión con el servidor.
+
+El seguimiento se limita a las páginas y acciones anteriores. Al entrar al Presupuestador solo se registra la apertura. Los datos del comercio, el catálogo y los presupuestos se guardan en el navegador.
